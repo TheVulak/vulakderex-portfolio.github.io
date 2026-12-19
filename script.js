@@ -1727,20 +1727,6 @@ document.addEventListener("DOMContentLoaded", function () {
   hydra_gallery_art_camera.position.set(0.2, 0.9, hydra_gallery_art_default_camera_z);
   hydra_gallery_art_camera.rotation.x = -0.375; 
 
-  // Listener de audio de Three.js vinculado a la cámara
-  const hydra_audio_listener = new THREE.AudioListener();
-  hydra_gallery_art_camera.add(hydra_audio_listener);
-
-  // Instancia del sonido sincronizable en la timeline de la escena 3D
-  const sceneAudio = new THREE.Audio(hydra_audio_listener);
-  const audioLoader = new THREE.AudioLoader();
-  
-  audioLoader.load('hydra_material/sounds/hammer_v2.mp3', function(buffer) {
-    sceneAudio.setBuffer(buffer);
-    sceneAudio.setLoop(true);
-    sceneAudio.setVolume(0); // Inicia silenciado hasta hacer hover
-  });
-
   let isReturningZoom2 = false;
   let zoomTimeout2 = null;
 
@@ -1774,18 +1760,6 @@ document.addEventListener("DOMContentLoaded", function () {
   if (getComputedStyle(hydra_gallery_art_container).position === "static") {
     hydra_gallery_art_container.style.position = "relative";
   }
-
-  // Control de volumen por hover en el contenedor
-  hydra_gallery_art_container.addEventListener("mouseenter", () => {
-    sceneAudio.setVolume(0.5);
-    if (!sceneAudio.isPlaying && sceneAudio.buffer) {
-      sceneAudio.play();
-    }
-  });
-
-  hydra_gallery_art_container.addEventListener("mouseleave", () => {
-    sceneAudio.setVolume(0);
-  });
 
   const cornerArrowStyle = `
     position: absolute;
@@ -1826,10 +1800,6 @@ document.addEventListener("DOMContentLoaded", function () {
     if (mixer2) {
       mixer2.stopAllAction();
       mixer2 = null;
-    }
-
-    if (sceneAudio.isPlaying) {
-      sceneAudio.stop();
     }
 
     const hydra_gallery_art_model_data = hydra_gallery_art_models_list[index];
@@ -1883,12 +1853,6 @@ document.addEventListener("DOMContentLoaded", function () {
               action.play();
             }
           });
-        }
-
-        // Sincronizar el inicio del reproductor de audio interno al cargar el modelo
-        if (sceneAudio.buffer) {
-          sceneAudio.offset = 0;
-          sceneAudio.play();
         }
 
         if (hydra_gallery_art_loader) {
@@ -2042,6 +2006,121 @@ document.addEventListener("DOMContentLoaded", function () {
   resizeObserver.observe(hydra_gallery_art_container);
 });
 
+// ==========================================================
+// HYDRA RENDER GALLERY
+// ==========================================================
+
+document.addEventListener("DOMContentLoaded", () => {
+
+  const gallery = document.querySelector(".hydra_render_gallery");
+
+  if (!gallery) return;
+
+  const image = gallery.querySelector(".hydra_render_gallery-image");
+  const prevButton = gallery.querySelector(".hydra_render_gallery-prev");
+  const nextButton = gallery.querySelector(".hydra_render_gallery-next");
+  const dotsContainer = gallery.querySelector(".hydra_render_gallery-dots");
+
+  // RUTAS DE LAS IMÁGENES: reemplázalas por tus renders
+  const renders = [
+    "./hydra_material/renders/render_01.png",
+    "./hydra_material/renders/render_02.png",
+    "./hydra_material/renders/render_03.png",
+    "./hydra_material/renders/render_04.png",
+    "./hydra_material/renders/render_05.png"
+  ];
+
+  let currentIndex = 0;
+  let autoplay;
+
+  // Crear indicadores
+  renders.forEach((render, index) => {
+    const dot = document.createElement("button");
+
+    dot.classList.add("hydra_render_gallery-dot");
+    dot.setAttribute("aria-label", `Ver render ${index + 1}`);
+
+    dot.addEventListener("click", () => {
+      showRender(index);
+      restartAutoplay();
+    });
+
+    dotsContainer.appendChild(dot);
+  });
+
+  const dots = dotsContainer.querySelectorAll(".hydra_render_gallery-dot");
+
+  // Mostrar imagen
+  function showRender(index) {
+
+    currentIndex = (index + renders.length) % renders.length;
+
+    image.classList.add("render-fade-out");
+
+    setTimeout(() => {
+
+      image.src = renders[currentIndex];
+
+      image.onload = () => {
+        image.classList.remove("render-fade-out");
+        image.classList.add("render-fade-in");
+
+        setTimeout(() => {
+          image.classList.remove("render-fade-in");
+        }, 450);
+      };
+
+    }, 200);
+
+    // Actualizar indicadores
+    dots.forEach((dot, i) => {
+      dot.classList.toggle("active", i === currentIndex);
+    });
+  }
+
+  // Botón anterior
+  prevButton.addEventListener("click", () => {
+    showRender(currentIndex - 1);
+    restartAutoplay();
+  });
+
+  // Botón siguiente
+  nextButton.addEventListener("click", () => {
+    showRender(currentIndex + 1);
+    restartAutoplay();
+  });
+
+  // Cambio automático
+  function startAutoplay() {
+    stopAutoplay();
+
+    autoplay = setInterval(() => {
+      showRender(currentIndex + 1);
+    }, 5000);
+  }
+
+  function stopAutoplay() {
+    clearInterval(autoplay);
+  }
+
+  function restartAutoplay() {
+    startAutoplay();
+  }
+
+  // Pausar al pasar el cursor
+  gallery.addEventListener("mouseenter", stopAutoplay);
+  gallery.addEventListener("mouseleave", startAutoplay);
+
+  // Pausar al navegar con teclado
+  gallery.addEventListener("focusin", stopAutoplay);
+  gallery.addEventListener("focusout", startAutoplay);
+
+  // Inicializar
+  showRender(0);
+  startAutoplay();
+
+});
+
 /// ==========================================================
 /// TOOLS
 /// ==========================================================
@@ -2091,53 +2170,27 @@ document.addEventListener("DOMContentLoaded", function () {
 // CONFIGURACIÓN DE VOLUMEN NORMAL (0.0 a 1.0)
 // ==========================================
 // Configuración global de volumen
-const AUDIO_NORMAL_VOLUME = 0; // Volumen de la música de fondo
+const AUDIO_NORMAL_VOLUME = 0.5; // Volumen de la música de fondo
 
 // Control global exclusivo para la música de fondo
-let hasUserInteracted = false;
-
 document.addEventListener("DOMContentLoaded", function() {
   const audio = document.getElementById('backgroundAudio');
   const btn = document.getElementById('audioToggleBtn');
-  
+
   if (audio && btn) {
     audio.volume = AUDIO_NORMAL_VOLUME;
-    
-    // Estado inicial visual: Encendido (ON) desde el inicio
-    btn.setAttribute('data-muted', 'false');
+    audio.pause();
+    audio.currentTime = 0;
+    audio.muted = true;
+
+    // Estado inicial visual: apagado (OFF)
+    btn.setAttribute('data-muted', 'true');
+
     const waves = btn.querySelector('.audio-waves');
     const slash = btn.querySelector('.audio-slash');
-    if (waves) waves.style.display = 'block';
-    if (slash) slash.style.display = 'none';
 
-    // Función que arranca la música de fondo ante la primera interacción del usuario
-    const triggerAudioPlayback = () => {
-      if (!hasUserInteracted) {
-        hasUserInteracted = true;
-        
-        window.removeEventListener('click', triggerAudioPlayback);
-        window.removeEventListener('wheel', triggerAudioPlayback);
-        window.removeEventListener('keydown', triggerAudioPlayback);
-
-        audio.muted = false;
-        audio.volume = 0;
-        
-        const playPromise = audio.play();
-        if (playPromise !== undefined) {
-          playPromise.then(() => {
-            fadeInAudio(audio, AUDIO_NORMAL_VOLUME, 1000);
-          }).catch(err => {
-            console.log("Reproducción de música bloqueada por el navegador:", err);
-            hasUserInteracted = false; 
-          });
-        }
-      }
-    };
-
-    // Escuchadores globales solo para la música de fondo
-    window.addEventListener('click', triggerAudioPlayback, { once: true });
-    window.addEventListener('wheel', triggerAudioPlayback, { once: true });
-    window.addEventListener('keydown', triggerAudioPlayback, { once: true });
+    if (waves) waves.style.display = 'none';
+    if (slash) slash.style.display = 'block';
   }
 });
 
