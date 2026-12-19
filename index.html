@@ -2775,15 +2775,20 @@ FINAL
     <p>© 2026 Vulak. Minecraft/Blockbench artist.</p>
   </footer>
 
-  <script src="script.js"></script>
-<!-- 1. Cuenta normal: registra automáticamente cada visita al entrar -->
-<script data-goatcounter="https://vulakderex.goatcounter.com/count"
-        async src="//gc.zgo.at/count.js"></script>
+<script src="script.js"></script>
 
-<!-- 2. Cuenta de permanencia: se dispara si la persona sigue ahí a los 30 segundos -->
+<script
+  data-goatcounter="https://vulakderex.goatcounter.com/count"
+  async
+  src="//gc.zgo.at/count.js">
+</script>
+
 <script>
   setTimeout(function() {
-    if (window.goatcounter && typeof window.goatcounter.count === 'function') {
+    if (window.goatcounter &&
+        typeof window.goatcounter.count === 'function' &&
+        !document.hidden) {
+
       window.goatcounter.count({
         path: 'estuvo-30-segundos',
         title: 'Se quedó 30 segundos',
