@@ -2160,7 +2160,12 @@ ARTWORK GALLERY
 
         <!-- Columna Derecha: Imagen Destacada (o reproductor de video) -->
         <div class="hydra_gallery_art_card-preview" style="display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 30px;">
-          
+
+          <!-- Visor 3D integrado en la columna derecha -->
+          <div id="hydra_gallery_art_canvas-3d-container" class="tilt-card">
+            <div id="hydra_gallery_art_model-loader" style="position: absolute; color: var(--muted); font-weight: 600; letter-spacing: 1px; pointer-events: none;">Loading interactive model...</div>
+          </div>
+
           <!-- Contenedor de la línea azul y textos de referencia -->
           <div style="width: 100%; display: flex; flex-direction: column; align-items: center; margin: 0px 0px -980px 0px; z-index: 2;">
             <!-- Línea con color directo y brillo a juego -->
@@ -2182,16 +2187,41 @@ ARTWORK GALLERY
 
       </div> <!-- Cierra .showcase-layout -->
 
-      <!-- Segundo Visor 3D Interactivo debajo del Showcase -->
-      <div class="hydra_gallery_art_card-wrapper" style="margin: 60px auto 40px auto;">
-        <div class="section-heading" style="margin-bottom: 16px;">
-        </div>
-        <div id="hydra_gallery_art_canvas-3d-container" class="tilt-card" style="position: relative; margin: -1000px -200px 0px; border: 0px solid var(--border); border-radius: 24px; display: flex; align-items: center; justify-content: center;">
-          <div id="hydra_gallery_art_model-loader" style="position: absolute; color: var(--muted); font-weight: 600; letter-spacing: 1px; pointer-events: none;">Loading interactive model...</div>
-        </div>
-      </div>
-
     </section>  
+
+
+<!-- /*
+==========================================================
+RENDER GALLERY
+==========================================================
+*/ -->
+
+<section id="render-gallery" class="section reveal">
+  <div class="section-heading">
+    <div>
+      <p class="section-tag">Render showcase</p>
+      <h2>Render gallery</h2>
+      <p class="section-intro">A selection of renders from my work.</p>
+    </div>
+  </div>
+
+  <div class="hydra-render-slider" data-render-slider>
+    <button class="hydra-render-arrow hydra-render-prev" type="button" aria-label="Previous render">&#10094;</button>
+    <div class="hydra-render-frame">
+      <img class="hydra-render-image" src="./hydra_material/renders/render_01.png" alt="Render 1" loading="lazy">
+      <span class="hydra-render-counter" aria-live="polite">01 / 05</span>
+    </div>
+    <button class="hydra-render-arrow hydra-render-next" type="button" aria-label="Next render">&#10095;</button>
+  </div>
+  <div class="hydra-render-dots" aria-label="Choose a render">
+    <button type="button" class="active" aria-label="Render 1" aria-current="true"></button>
+    <button type="button" aria-label="Render 2"></button>
+    <button type="button" aria-label="Render 3"></button>
+    <button type="button" aria-label="Render 4"></button>
+    <button type="button" aria-label="Render 5"></button>
+  </div>
+</section>
+
 
 <!-- /* 
 ==========================================================
@@ -2798,6 +2828,7 @@ FINAL
   }, 30000);
 </script>
 
+  <script src="script.js"></script>
 </body>
 </html>
 
