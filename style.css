@@ -1,5 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=New+Rocker&display=swap');
 
+
 :root {
   --hyd-I: hsla(172, 62%, 47%, 1);
   --hyd-II: hsla(176, 68%, 44%, 1);
@@ -910,6 +911,19 @@ body.js-enabled .reveal.visible {
   );
   border: none;
   margin: 10px 0; 
+}
+
+@media (max-width: 1024px) {
+    .hydra_gallery_art_card-preview .hydra-gallery-divider {
+        width: 85% !important;
+        max-width: 340px !important;
+        min-width: 0 !important;
+        height: 2px !important;
+        min-height: 2px !important;
+        margin: 0 auto 12px auto !important;
+        flex-shrink: 1 !important;
+        box-sizing: border-box !important;
+    }
 }
 
 /* --- TARJETAS DE LA FILA INFERIOR (IZQUIERDA) --- */
@@ -2206,10 +2220,9 @@ div.hydra-main-page-card,
   gap: 14px;
   position: relative;
   height: 1024px;
-  max-height: min(1024px, calc(100vh - 140px));
+  max-height: none;
   min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
+  overflow: hidden;
   padding-right: 6px;
   box-sizing: border-box;
   scrollbar-width: thin;
@@ -2232,7 +2245,8 @@ div.hydra-main-page-card,
 .hydra_gallery_art_card-item {
   position: relative;
   isolation: isolate;
-  flex: 0 1 auto;
+  flex: 1 1 0%;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -2284,7 +2298,8 @@ div.hydra-main-page-card,
 }
 
 .hydra_gallery_art_card-item.active {
-  flex: 1 1 auto;
+  flex: 4 1 0%;
+  min-height: 0;
   border-color: hsla(194, 100%, 62%, 0.58);
   box-shadow: 0 22px 70px hsla(286, 100%, 64%, 0.1);
 }
@@ -2553,21 +2568,30 @@ div.hydra-main-page-card,
 }
 
 #hydra_gallery_art_canvas-3d-container {
-  position: relative;
-  width: 900px;
-  max-width: 900px;
-  min-height: 750px;
-  height: 0;
-  margin: 0 auto;
-  transform: translate(-35px, -215px);
-  background: hsla(0, 0%, 0%, 0);
-  border: 1px solid transparent;
-  border-radius: 24px;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
+    position: absolute !important;
+
+    /* Posición base */
+    --model-x: -0px;
+    --model-y: -0px;
+
+    inset: 0 !important;
+    width: 100% !important;
+    height: 75% !important;
+
+    margin: 0 !important;
+
+    transform: translate(
+        var(--model-x),
+        var(--model-y)
+    ) !important;
+
+    border-radius: 24px;
+    overflow: hidden;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
 }
 
 #hydra_gallery_art_canvas-3d-container canvas {
@@ -2596,14 +2620,20 @@ div.hydra-main-page-card,
 }
 
 .hydra-gallery-divider {
-  width: 850px;
+  width: 95%;
+  max-width: 100%;
+  min-width: 0;
+
   height: 3px;
-  min-width: 600px;
   min-height: 3px;
-  background-color: hsla(187, 71%, 46%, 0.7450980392156863);
+
+  background-color: hsla(187, 71%, 46%, 0.745);
   border-radius: 2px;
   box-shadow: 0 0 12px hsla(168, 70%, 32%, 0.8);
-  margin-bottom: 16px;
+
+  margin: 0 auto 16px;
+  box-sizing: border-box;
+  flex-shrink: 0;
 }
 
 .hydra-gallery-text-block {
@@ -2612,6 +2642,31 @@ div.hydra-main-page-card,
   text-align: center;
   line-height: 1.5;
   font-family: inherit;
+}
+
+
+@media (min-width: 1025px) {
+
+  #hydra_gallery_art_canvas-3d-container > button {
+    width: 56px !important;
+    height: 56px !important;
+    font-size: 1.5rem !important;
+
+    transition:
+      transform 0.25s ease,
+      background 0.25s ease,
+      border-color 0.25s ease,
+      color 0.25s ease,
+      box-shadow 0.25s ease !important;
+  }
+
+  #hydra_gallery_art_canvas-3d-container > button:hover {
+    transform: scale(1.2);
+    background: hsla(187, 85%, 35%, 0.95) !important;
+    border-color: hsla(187, 100%, 65%, 0.9) !important;
+    color: white !important;
+    box-shadow: 0 0 16px hsla(187, 100%, 50%, 0.55) !important;
+  }
 }
 
 @media (max-width: 1024px) {
@@ -2666,18 +2721,20 @@ div.hydra-main-page-card,
 
   #hydra_gallery_art_canvas-3d-container {
     position: absolute !important;
-    top: 21% !important;
+
+    top: 30% !important;
     left: 50% !important;
     transform: translate(-50%, -50%) !important;
-    width: min(275px, 70vw) !important;
-    max-width: 100% !important;
+
+    width: 80vw !important;
+    height: 70vw !important;
+    max-width: 500px !important;
+    max-height: 275px !important;
+
     min-width: 0 !important;
-    height: min(275px, 70vw) !important;
     min-height: 0 !important;
-    max-height: 360px !important;
-    box-sizing: border-box !important;
-    overflow: hidden !important;
     margin: 0 !important;
+    box-sizing: border-box !important;
   }
 
   #hydra_gallery_art_canvas-3d-container canvas {
@@ -2696,6 +2753,12 @@ div.hydra-main-page-card,
     margin-bottom: 20px !important;
     padding-bottom: 0 !important;
     box-sizing: border-box !important;
+  }
+
+  .hydra_gallery_art_card-item,
+  .hydra_gallery_art_card-item.active {
+    flex: none !important;
+    min-height: auto !important;
   }
 
   .hydra_gallery_art_card-header {
@@ -2743,6 +2806,127 @@ div.hydra-main-page-card,
   }
 }
 
+
+/* ==========================================================
+   HYDRA RENDER GALLERY
+   ========================================================== */
+
+   .hydra-render-slider {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(10px, 2vw, 24px);
+  max-width: 1180px;
+  margin: 34px auto 0;
+}
+
+.hydra-render-frame {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-width: 0;
+  aspect-ratio: 16 / 9;
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  border: 1px solid var(--border, hsla(0, 0%, 100%, .12));
+  border-radius: 18px;
+  background: linear-gradient(145deg, hsla(192, 56%, 9%, .96), hsla(274, 35%, 10%, .96));
+  box-shadow: 0 18px 55px hsla(274, 100%, 64%, .10);
+  transition: transform .35s ease, border-color .35s ease, box-shadow .35s ease;
+}
+
+.hydra-render-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(120deg, transparent 35%, hsla(0, 0%, 100%, .25) 50%, transparent 65%);
+  transform: translateX(-130%);
+  transition: transform .8s ease;
+}
+
+.hydra-render-frame:hover {
+  transform: translateY(-6px);
+  border-color: hsla(194, 100%, 62%, .58);
+  box-shadow: 0 22px 70px hsla(286, 100%, 64%, .16), 0 0 24px hsla(194, 100%, 62%, .10);
+}
+
+.hydra-render-frame:hover::before { transform: translateX(130%); }
+
+.hydra-render-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 11px;
+  opacity: 1;
+  transition: opacity .35s ease, transform .5s ease;
+}
+
+.hydra-render-image.is-changing { opacity: 0; transform: scale(.985); }
+
+.hydra-render-counter {
+  position: absolute;
+  z-index: 3;
+  right: 18px;
+  bottom: 16px;
+  padding: 6px 10px;
+  border: 1px solid hsla(194, 100%, 62%, .28);
+  border-radius: 999px;
+  color: var(--text, #eaf7ff);
+  background: hsla(192, 56%, 7%, .78);
+  font-size: .78rem;
+  letter-spacing: .08em;
+}
+
+.hydra-render-arrow {
+  width: clamp(38px, 4vw, 52px);
+  height: clamp(38px, 4vw, 52px);
+  display: grid;
+  place-items: center;
+  border: 1px solid hsla(194, 100%, 62%, .35);
+  border-radius: 50%;
+  color: var(--text, #eaf7ff);
+  background: hsla(192, 56%, 9%, .82);
+  cursor: pointer;
+  transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease, background .25s ease;
+}
+
+.hydra-render-arrow:hover, .hydra-render-arrow:focus-visible {
+  transform: translateY(-3px);
+  border-color: hsla(194, 100%, 62%, .8);
+  background: hsla(192, 56%, 13%, .98);
+  box-shadow: 0 0 22px hsla(194, 100%, 62%, .22), 0 0 30px hsla(286, 100%, 64%, .14);
+  outline: none;
+}
+
+.hydra-render-dots { display: flex; justify-content: center; gap: 10px; margin-top: 20px; }
+.hydra-render-dots button {
+  width: 8px; height: 8px; padding: 0; border: 0; border-radius: 50%;
+  background: hsla(214, 20%, 69%, .35); cursor: pointer;
+  transition: transform .25s ease, background .25s ease, box-shadow .25s ease;
+}
+.hydra-render-dots button:hover { transform: scale(1.35); }
+.hydra-render-dots button.active {
+  background: var(--accent, hsl(194, 100%, 62%));
+  box-shadow: 0 0 12px hsla(194, 100%, 62%, .65);
+  transform: scale(1.25);
+}
+
+@media (max-width: 600px) {
+  .hydra-render-slider { gap: 8px; }
+  .hydra-render-frame { padding: 5px; border-radius: 12px; }
+  .hydra-render-counter { right: 10px; bottom: 10px; font-size: .68rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hydra-render-frame, .hydra-render-frame::before, .hydra-render-image,
+  .hydra-render-arrow, .hydra-render-dots button { transition: none !important; }
+}
+
+   
 /* ==========================================================
    TOOLS
    ========================================================== */
