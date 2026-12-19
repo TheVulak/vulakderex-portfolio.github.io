@@ -2776,6 +2776,23 @@ FINAL
   </footer>
 
   <script src="script.js"></script>
+<!-- 1. Cuenta normal: registra automáticamente cada visita al entrar -->
+<script data-goatcounter="https:vulakderex.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+
+<!-- 2. Cuenta de permanencia: se dispara si la persona sigue ahí a los 30 segundos -->
+<script>
+  setTimeout(function() {
+    if (window.goatcounter && typeof window.goatcounter.count === 'function') {
+      window.goatcounter.count({
+        path: 'estuvo-30-segundos',
+        title: 'Se quedó 30 segundos',
+        event: true
+      });
+    }
+  }, 30000);
+</script>
+
 </body>
 </html>
 
