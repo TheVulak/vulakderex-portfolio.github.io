@@ -26,223 +26,499 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 });
 
+/* ==========================================================
+   HYDRA DEEP NIGHT MODE — CONTROLLER
+   ========================================================== */
+
+document.addEventListener("DOMContentLoaded", () => {
+  const nightButton = document.getElementById("nightModeToggle");
+
+  if (!nightButton) return;
+
+  const savedMode = localStorage.getItem("hydra-night-mode");
+
+  function setNightMode(enabled) {
+    document.body.classList.toggle("deep-night-mode", enabled);
+
+    nightButton.setAttribute("aria-pressed", String(enabled));
+
+    nightButton.setAttribute(
+      "aria-label",
+      enabled ? "Deactivate Deep Night Mode" : "Activate Deep Night Mode"
+    );
+
+    nightButton.title = enabled
+      ? "Disable Night Mode"
+      : "Deep Night Mode";
+
+    localStorage.setItem(
+      "hydra-night-mode",
+      enabled ? "enabled" : "disabled"
+    );
+  }
+
+  setNightMode(savedMode === "enabled");
+
+  nightButton.addEventListener("click", () => {
+    const enabled = !document.body.classList.contains("deep-night-mode");
+
+    setNightMode(enabled);
+  });
+});
+
+
 /// ==========================================================
-/// CUSTOM CURSOR
+/// HYDRA MAIN PAGE + CUSTOM CURSOR
 /// ==========================================================
 
 document.addEventListener("DOMContentLoaded", () => {
-  const hydraMainPageRightCustom = document.querySelector(".hydra-main-page-right-custom");
+
+  const hydraMainPageRightCustom = document.querySelector(
+    ".hydra-main-page-right-custom"
+  );
+
   if (!hydraMainPageRightCustom) return;
 
   if (document.getElementById("canvas-3d-container-hydra_mannequin_main_page")) return;
 
+  if (!window.THREE || !THREE.GLTFLoader) {
+    console.error("Hydra: Three.js or GLTFLoader is not available.");
+    return;
+  }
+
+  /// ==========================================================
+  /// 01. VIEWER INITIALIZATION
+  /// ==========================================================
+
   const containerHero3D = document.createElement("div");
+
   containerHero3D.id = "canvas-3d-container-hydra_mannequin_main_page";
-  containerHero3D.className = "showcase-viewer-container interactive-model-box tilt-card floating-viewer hero-3d-box";
+
+  containerHero3D.className =
+    "showcase-viewer-container interactive-model-box tilt-card floating-viewer hero-3d-box";
 
   hydraMainPageRightCustom.prepend(containerHero3D);
 
-  let loaderHero = null;
   const modelsListHero = [
     {
-      path: 'hydra_material/models/vulak_main/vulak_light_render.glb',
-      name: 'Vulak',
-      animations: ['standard_mannequin']
+      path: "hydra_material/models/vulak_main/vulak_light_render.glb",
+      name: "Vulak Light",
+      animations: ["mannequin_idle"]
     },
     {
-      path: 'hydra_material/models/vulak_main/vulak_dark_render.glb',
-      name: 'Vulak',
-      animations: ['standard_mannequin']
+      path: "hydra_material/models/vulak_main/vulak_dark_render.glb",
+      name: "Vulak Dark",
+      animations: ["mannequin_idle"]
     }
   ];
 
   let currentModelIndexHero = 1;
+  let currentLoadedModelHero = null;
   let gltfCacheHero = null;
+  let mixerHero = null;
+  let targetBoneHero = null;
+  let loaderHero = null;
+
+  let loadRequestIdHero = 0;
+  let animationFinishedListenerHero = null;
+
+  const clockHero = new THREE.Clock();
+
+  const loaderInstanceHero = new THREE.GLTFLoader();
+
+  const mouseHeroCoords = {
+    x: 0,
+    y: 0
+  };
 
   let allowMouseTracking = false;
+
   setTimeout(() => {
     allowMouseTracking = true;
   }, 1500);
 
+  /// ==========================================================
+  /// 02. SCENE / CAMERA / RENDERER
+  /// ==========================================================
+
   const sceneHero = new THREE.Scene();
+
   const cameraHero = new THREE.PerspectiveCamera(
     45,
-    containerHero3D.clientWidth / containerHero3D.clientHeight,
+    containerHero3D.clientWidth / Math.max(containerHero3D.clientHeight, 1),
     0.1,
     1000
   );
-  
+
   const defaultCameraZ = 2.825;
+
   cameraHero.position.set(0, -0.075, defaultCameraZ);
   cameraHero.rotation.x = 0.05;
 
   let isReturningZoomHero = false;
   let zoomTimeoutHero = null;
 
-  const rendererHero = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  rendererHero.setSize(containerHero3D.clientWidth, containerHero3D.clientHeight);
-  rendererHero.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  const rendererHero = new THREE.WebGLRenderer({
+    antialias: true,
+    alpha: true
+  });
+
+  rendererHero.setSize(
+    containerHero3D.clientWidth,
+    containerHero3D.clientHeight
+  );
+
+  rendererHero.setPixelRatio(
+    Math.min(window.devicePixelRatio, 2)
+  );
+
   rendererHero.toneMapping = THREE.ReinhardToneMapping;
   rendererHero.toneMappingExposure = 1.5;
+
   containerHero3D.appendChild(rendererHero.domElement);
 
-  const ambientLightHero = new THREE.AmbientLight(0xffffff, 0.5);
+  /// ==========================================================
+  /// 03. LIGHTING
+  /// ==========================================================
+
+  const ambientLightHero = new THREE.AmbientLight(
+    0xffffff,
+    0.5
+  );
+
   sceneHero.add(ambientLightHero);
 
-  const dirLight1Hero = new THREE.DirectionalLight(0xffffff, 3);
+  const dirLight1Hero = new THREE.DirectionalLight(
+    0xffffff,
+    3
+  );
+
   dirLight1Hero.position.set(-1, 10, 7);
+
   sceneHero.add(dirLight1Hero);
 
-  const dirLight2Hero = new THREE.DirectionalLight(0xffffff, 1);
+  const dirLight2Hero = new THREE.DirectionalLight(
+    0xffffff,
+    1
+  );
+
   dirLight2Hero.position.set(-5, -5, -5);
+
   sceneHero.add(dirLight2Hero);
 
   const groupHero = new THREE.Group();
+
   sceneHero.add(groupHero);
 
-  let mixerHero = null;
-  const clockHero = new THREE.Clock();
-  const loaderInstanceHero = new THREE.GLTFLoader();
-  let currentLoadedModelHero = null;
 
-  let targetBoneHero = null;
-  const mouseHeroCoords = { x: 0, y: 0 };
+  /// ==========================================================
+  /// 04. CUSTOM CURSOR
+  /// ==========================================================
 
-  // --- NUEVO CURSOR PERSONALIZADO ---
-  const hideCursorStyle = document.createElement("style");
-  hideCursorStyle.innerHTML = `
-    *, *:hover {
-      cursor: none !important;
-    }
-  `;
-  document.head.appendChild(hideCursorStyle);
+  const supportsCustomCursor = window.matchMedia(
+    "(hover: hover) and (pointer: fine)"
+  ).matches;
 
-  const cursorDot = document.createElement("div");
-  cursorDot.id = "custom-cursor-dot";
-  cursorDot.style.cssText = `
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 8px;
-    height: 8px;
-    background-color: hsla(271, 91%, 65%, 1);
-    border-radius: 50%;
-    pointer-events: none;
-    z-index: 999999;
-    transform: translate(-50%, -50%);
-    transition: width 0.2s ease, height 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
-    box-shadow: 0 0 10px hsla(271, 91%, 65%, 0.8);
-  `;
-
-  const cursorRing = document.createElement("div");
-  cursorRing.id = "custom-cursor-ring";
-  cursorRing.style.cssText = `
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 64px;
-    height: 64px;
-    border: 1px solid hsla(241, 91%, 65%, 0.5);
-    border-radius: 50%;
-    pointer-events: none;
-    z-index: 999998;
-    transform: translate(-50%, -50%);
-    transition: width 0.25s ease, height 0.25s ease, border-color 0.25s ease, opacity 0.25s ease, background-color 0.25s ease;
-    background-color: hsla(240, 63%, 17%, 0.29);
-  `;
-
-  document.body.appendChild(cursorDot);
-  document.body.appendChild(cursorRing);
+  let cursorDot = null;
+  let cursorRing = null;
 
   let ringX = 0;
   let ringY = 0;
 
-  window.addEventListener("pointermove", (e) => {
-    const mouseX = e.clientX;
-    const mouseY = e.clientY;
+  let cursorInitialized = false;
 
-    // Coordenadas normalizadas para el visor 3D (-1 a 1)
-    mouseHeroCoords.x = (mouseX / window.innerWidth) * 2 - 1;
-    mouseHeroCoords.y = -(mouseY / window.innerHeight) * 2 + 1;
-    
-    cursorDot.style.left = `${mouseX}px`;
-    cursorDot.style.top = `${mouseY}px`;
-    
-    cursorDot.style.opacity = "1";
-    cursorRing.style.opacity = "1";
+  if (supportsCustomCursor) {
 
-    const glow = document.querySelector(".page-glow");
-    if (glow) {
-      glow.style.left = `${mouseX}px`;
-      glow.style.top = `${mouseY}px`;
+    // Remove previous instances if necessary
+
+    document.getElementById("hydra-custom-cursor-style")?.remove();
+    document.getElementById("custom-cursor-dot")?.remove();
+    document.getElementById("custom-cursor-ring")?.remove();
+
+    const hideCursorStyle = document.createElement("style");
+
+    hideCursorStyle.id = "hydra-custom-cursor-style";
+
+    hideCursorStyle.textContent = `
+      html.hydra-custom-cursor,
+      html.hydra-custom-cursor * {
+        cursor: none !important;
+      }
+    `;
+
+    document.head.appendChild(hideCursorStyle);
+
+    document.documentElement.classList.add("hydra-custom-cursor");
+
+
+    // Cursor dot
+
+    cursorDot = document.createElement("div");
+
+    cursorDot.id = "custom-cursor-dot";
+
+    cursorDot.style.cssText = `
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 8px;
+      height: 8px;
+      background-color: hsla(271, 91%, 65%, 1);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 999999;
+      transform: translate(-50%, -50%);
+      transition:
+        width 0.2s ease,
+        height 0.2s ease,
+        background-color 0.2s ease,
+        opacity 0.2s ease,
+        transform 0.15s ease;
+      box-shadow: 0 0 10px hsla(271, 91%, 65%, 0.8);
+      opacity: 0;
+    `;
+
+
+    // Cursor ring
+
+    cursorRing = document.createElement("div");
+
+    cursorRing.id = "custom-cursor-ring";
+
+    cursorRing.style.cssText = `
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 36px;
+      height: 36px;
+      border: 1px solid hsla(241, 91%, 65%, 0.5);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 999998;
+      transform: translate(-50%, -50%);
+      transition:
+        width 0.25s ease,
+        height 0.25s ease,
+        border-color 0.25s ease,
+        opacity 0.25s ease,
+        background-color 0.25s ease,
+        transform 0.15s ease;
+      background-color: hsla(241, 91%, 65%, 0.03);
+      opacity: 0;
+    `;
+
+    document.body.appendChild(cursorDot);
+    document.body.appendChild(cursorRing);
+
+    cursorInitialized = true;
+
+
+    // Cursor movement
+
+    window.addEventListener("pointermove", (e) => {
+
+      const mouseX = e.clientX;
+      const mouseY = e.clientY;
+
+      mouseHeroCoords.x =
+        (mouseX / window.innerWidth) * 2 - 1;
+
+      mouseHeroCoords.y =
+        -(mouseY / window.innerHeight) * 2 + 1;
+
+      cursorDot.style.left = `${mouseX}px`;
+      cursorDot.style.top = `${mouseY}px`;
+
+      cursorDot.style.opacity = "1";
+      cursorRing.style.opacity = "1";
+
+      const glow = document.querySelector(".page-glow");
+
+      if (glow) {
+        glow.style.left = `${mouseX}px`;
+        glow.style.top = `${mouseY}px`;
+      }
+
+    });
+
+
+    // Smooth ring animation
+
+    function renderCursor() {
+
+      if (!cursorInitialized) return;
+
+      const currentDotX =
+        parseFloat(cursorDot.style.left) || 0;
+
+      const currentDotY =
+        parseFloat(cursorDot.style.top) || 0;
+
+      ringX += (currentDotX - ringX) * 0.2;
+      ringY += (currentDotY - ringY) * 0.2;
+
+      cursorRing.style.left = `${ringX}px`;
+      cursorRing.style.top = `${ringY}px`;
+
+      requestAnimationFrame(renderCursor);
     }
-  });
 
-  function renderCursor() {
-    // Usamos las últimas coordenadas guardadas del punto del cursor
-    const currentDotX = parseFloat(cursorDot.style.left) || 0;
-    const currentDotY = parseFloat(cursorDot.style.top) || 0;
+    renderCursor();
 
-    ringX += (currentDotX - ringX) * 0.2;
-    ringY += (currentDotY - ringY) * 0.2;
-    
-    cursorRing.style.left = `${ringX}px`;
-    cursorRing.style.top = `${ringY}px`;
-    
-    requestAnimationFrame(renderCursor);
-  }
-  renderCursor();
 
-  const interactiveSelectors = "a, button, .hydra_gallery_art_card-thumb, .hydra_gallery_art_card-header, .category-toggle, canvas, input, textarea, select";
-  
-  document.addEventListener("mouseover", (e) => {
-    if (e.target.closest(interactiveSelectors)) {
+    // Interactive elements
+
+    const interactiveSelectors = `
+      a,
+      button,
+      .hydra_gallery_art_card-thumb,
+      .hydra_gallery_art_card-header,
+      .category-toggle,
+      .model-switch,
+      canvas,
+      input,
+      textarea,
+      select
+    `;
+
+    function activateCursorHover() {
+
       cursorDot.style.width = "14px";
       cursorDot.style.height = "14px";
-      cursorDot.style.backgroundColor = "hsla(0, 0%, 100%, 1)";
+      cursorDot.style.backgroundColor =
+        "hsla(0, 0%, 100%, 1)";
+
       cursorRing.style.width = "54px";
       cursorRing.style.height = "54px";
-      cursorRing.style.borderColor = "hsla(271, 91%, 65%, 0.8)";
-      cursorRing.style.backgroundColor = "hsla(271, 91%, 65%, 0.1)";
-    }
-  });
+      cursorRing.style.borderColor =
+        "hsla(271, 91%, 65%, 0.8)";
 
-  document.addEventListener("mouseout", (e) => {
-    if (e.target.closest(interactiveSelectors)) {
+      cursorRing.style.backgroundColor =
+        "hsla(271, 91%, 65%, 0.1)";
+    }
+
+    function deactivateCursorHover() {
+
       cursorDot.style.width = "8px";
       cursorDot.style.height = "8px";
-      cursorDot.style.backgroundColor = "hsla(271, 91%, 65%, 1)";
+      cursorDot.style.backgroundColor =
+        "hsla(271, 91%, 65%, 1)";
+
       cursorRing.style.width = "36px";
       cursorRing.style.height = "36px";
-      cursorRing.style.borderColor = "hsla(241, 91%, 65%, 0.5)";
-      cursorRing.style.backgroundColor = "hsla(241, 91%, 65%, 0.03)";
+      cursorRing.style.borderColor =
+        "hsla(241, 91%, 65%, 0.5)";
+
+      cursorRing.style.backgroundColor =
+        "hsla(241, 91%, 65%, 0.03)";
     }
-  });
 
-  window.addEventListener("mousedown", () => {
-    cursorDot.style.transform = "translate(-50%, -50%) scale(0.7)";
-    cursorRing.style.transform = "translate(-50%, -50%) scale(0.85)";
-  });
+    document.addEventListener("mouseover", (e) => {
 
-  window.addEventListener("mouseup", () => {
-    cursorDot.style.transform = "translate(-50%, -50%) scale(1)";
-    cursorRing.style.transform = "translate(-50%, -50%) scale(1)";
-  });
+      if (e.target.closest(interactiveSelectors)) {
+        activateCursorHover();
+      }
 
-  document.addEventListener("mouseleave", () => {
-    cursorDot.style.opacity = "0";
-    cursorRing.style.opacity = "0";
-  });
+    });
 
-  document.addEventListener("mouseenter", () => {
-    cursorDot.style.opacity = "1";
-    cursorRing.style.opacity = "1";
-  });
+    document.addEventListener("mouseout", (e) => {
+
+      if (
+        e.target.closest(interactiveSelectors) &&
+        !e.relatedTarget?.closest(interactiveSelectors)
+      ) {
+        deactivateCursorHover();
+      }
+
+    });
+
+
+    // Click effect
+
+    window.addEventListener("pointerdown", () => {
+
+      cursorDot.style.transform =
+        "translate(-50%, -50%) scale(0.7)";
+
+      cursorRing.style.transform =
+        "translate(-50%, -50%) scale(0.85)";
+
+    });
+
+    window.addEventListener("pointerup", () => {
+
+      cursorDot.style.transform =
+        "translate(-50%, -50%) scale(1)";
+
+      cursorRing.style.transform =
+        "translate(-50%, -50%) scale(1)";
+
+    });
+
+
+    // Visibility
+
+    window.addEventListener("pointerleave", () => {
+
+      cursorDot.style.opacity = "0";
+      cursorRing.style.opacity = "0";
+
+    });
+
+    window.addEventListener("pointerenter", () => {
+
+      cursorDot.style.opacity = "1";
+      cursorRing.style.opacity = "1";
+
+    });
+
+  } else {
+
+    // Mouse tracking for devices without a custom cursor
+
+    window.addEventListener("pointermove", (e) => {
+
+      mouseHeroCoords.x =
+        (e.clientX / window.innerWidth) * 2 - 1;
+
+      mouseHeroCoords.y =
+        -(e.clientY / window.innerHeight) * 2 + 1;
+
+    });
+
+  }
+
+
+  /// ==========================================================
+  /// 05. ANIMATION CONTROLLER
+  /// ==========================================================
+
+  function clearAnimationFinishedListener() {
+
+    if (mixerHero && animationFinishedListenerHero) {
+
+      mixerHero.removeEventListener(
+        "finished",
+        animationFinishedListenerHero
+      );
+
+    }
+
+    animationFinishedListenerHero = null;
+  }
+
+
+  // Default idle animations
 
   function playDefaultAnimationsForCurrentModel() {
+
     if (!currentLoadedModelHero || !gltfCacheHero) return;
+
     const modelScene = currentLoadedModelHero.children[0];
+
     if (!modelScene) return;
+
+    clearAnimationFinishedListener();
 
     if (mixerHero) {
       mixerHero.stopAllAction();
@@ -251,777 +527,624 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const modelData = modelsListHero[currentModelIndexHero];
-    if (gltfCacheHero.animations && gltfCacheHero.animations.length > 0) {
-      modelData.animations.forEach(nombre => {
-        const clip = THREE.AnimationClip.findByName(gltfCacheHero.animations, nombre);
+
+    if (
+      gltfCacheHero.animations &&
+      gltfCacheHero.animations.length > 0
+    ) {
+
+      modelData.animations.forEach((name) => {
+
+        const clip = THREE.AnimationClip.findByName(
+          gltfCacheHero.animations,
+          name
+        );
+
         if (clip) {
+
           const action = mixerHero.clipAction(clip);
+
           action.reset();
           action.play();
+
         }
+
       });
+
     }
+
   }
 
+
+  // Play animation sequence
+
+  function playAnimationSequenceHero(animationNames) {
+
+    if (!gltfCacheHero || !currentLoadedModelHero) return;
+
+    const modelScene = currentLoadedModelHero.children[0];
+
+    if (!modelScene) return;
+
+    if (!mixerHero) {
+      mixerHero = new THREE.AnimationMixer(modelScene);
+    }
+
+    clearAnimationFinishedListener();
+
+    mixerHero.stopAllAction();
+
+    const validActions = [];
+
+    animationNames.forEach((name) => {
+
+      const clip = THREE.AnimationClip.findByName(
+        gltfCacheHero.animations,
+        name
+      );
+
+      if (clip) {
+
+        const action = mixerHero.clipAction(clip);
+
+        action.reset();
+        action.setLoop(THREE.LoopOnce, 1);
+        action.clampWhenFinished = true;
+
+        validActions.push(action);
+
+      }
+
+    });
+
+    if (validActions.length === 0) {
+
+      playDefaultAnimationsForCurrentModel();
+      return;
+
+    }
+
+    const pendingActions = new Set(validActions);
+
+    animationFinishedListenerHero = (event) => {
+
+      if (!pendingActions.has(event.action)) return;
+
+      pendingActions.delete(event.action);
+
+      if (pendingActions.size === 0) {
+
+        clearAnimationFinishedListener();
+
+        playDefaultAnimationsForCurrentModel();
+
+      }
+
+    };
+
+    mixerHero.addEventListener(
+      "finished",
+      animationFinishedListenerHero
+    );
+
+    validActions.forEach((action) => {
+      action.play();
+    });
+
+  }
+
+
+  /// ==========================================================
+  /// 06. MODEL SWITCH
+  /// ==========================================================
+
   const bottomControlBarHero = document.createElement("div");
+
   bottomControlBarHero.className = "model-switch-container";
 
   const switchLabel = document.createElement("label");
+
   switchLabel.className = "model-switch";
 
   const switchInput = document.createElement("input");
+
   switchInput.type = "checkbox";
-  
+
   const sliderUi = document.createElement("span");
+
   sliderUi.className = "model-slider-ui";
 
   switchLabel.appendChild(switchInput);
   switchLabel.appendChild(sliderUi);
+
   bottomControlBarHero.appendChild(switchLabel);
+
   containerHero3D.appendChild(bottomControlBarHero);
 
+
   switchInput.addEventListener("change", () => {
+
     currentModelIndexHero = switchInput.checked ? 0 : 1;
+
     loadModelHeroIndex(currentModelIndexHero);
+
   });
 
+
+  /// ==========================================================
+  /// 07. LOADING OVERLAY
+  /// ==========================================================
+
+  function createLoaderHero() {
+
+    if (loaderHero) return;
+
+    loaderHero = document.createElement("div");
+
+    loaderHero.style.cssText = `
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: hsla(240, 17%, 2%, 0.7);
+      color: hsla(0, 0%, 100%, 1);
+      font-weight: 600;
+      z-index: 5;
+      transition: opacity 0.4s ease;
+    `;
+
+    containerHero3D.appendChild(loaderHero);
+
+  }
+
+
+  function removeLoaderHero() {
+
+    if (!loaderHero) return;
+
+    const currentLoader = loaderHero;
+
+    loaderHero = null;
+
+    currentLoader.style.opacity = "0";
+
+    setTimeout(() => {
+      currentLoader.remove();
+    }, 400);
+
+  }
+
+
+  /// ==========================================================
+  /// 08. MODEL LOADER
+  /// ==========================================================
+
   function loadModelHeroIndex(index) {
+
     currentModelIndexHero = index;
+
     switchInput.checked = (index === 0);
 
-    if (currentLoadedModelHero) {
-      groupHero.remove(currentLoadedModelHero);
-      currentLoadedModelHero = null;
-    }
+    // Identify each loading request
+
+    const requestId = ++loadRequestIdHero;
+
+    // Clear previous model
+
+    clearAnimationFinishedListener();
+
     if (mixerHero) {
       mixerHero.stopAllAction();
       mixerHero = null;
     }
 
-    targetBoneHero = null;
-    const modelData = modelsListHero[index];
-
-    if (!loaderHero) {
-      loaderHero = document.createElement("div");
-      loaderHero.style.cssText = `
-        position: absolute;
-        inset: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: hsla(240, 17%, 2%, 0.7);
-        color: hsla(0, 0%, 100%, 1);
-        font-weight: 600;
-        z-index: 5;
-        transition: opacity 0.4s ease;
-      `;
-      containerHero3D.appendChild(loaderHero);
-    }
-    loaderHero.style.opacity = "1";
-    loaderHero.style.display = "flex";
-    loaderHero.textContent = `Loading interactive model... 0%`;
-
-    loaderInstanceHero.load(
-      modelData.path,
-      (gltf) => {
-        gltfCacheHero = gltf;
-        const model = gltf.scene;
-        model.scale.set(1, 1, 1);
-        model.rotation.y = -10;
-
-        const pivotWrapper = new THREE.Group();
-        const box = new THREE.Box3().setFromObject(model);
-        const center = box.getCenter(new THREE.Vector3());
-        model.position.sub(center);
-
-        pivotWrapper.add(model);
-        pivotWrapper.position.set(0, 0.05, 0);
-        groupHero.add(pivotWrapper);
-        currentLoadedModelHero = pivotWrapper;
-
-        targetBoneHero = model.getObjectByName('mannequin_head');
-
-        const introAnimNames = ['mannequin_rotation_360° (interactive_III)']; 
-        const modelScene = currentLoadedModelHero.children[0];
-        
-        if (modelScene) {
-          mixerHero = new THREE.AnimationMixer(modelScene);
-          let introValidCount = 0;
-          let introCompletedCount = 0;
-
-          introAnimNames.forEach(name => {
-            const clip = THREE.AnimationClip.findByName(gltfCacheHero.animations, name);
-            if (clip) introValidCount++;
-          });
-
-          if (introValidCount > 0) {
-            const introFinishedListener = (event) => {
-              if (introAnimNames.some(name => {
-                const c = THREE.AnimationClip.findByName(gltfCacheHero.animations, name);
-                return c && event.action.getClip() === c;
-              })) {
-                introCompletedCount++;
-                if (introCompletedCount >= introValidCount) {
-                  mixerHero.removeEventListener('finished', introFinishedListener);
-                  playDefaultAnimationsForCurrentModel();
-                }
-              }
-            };
-
-            mixerHero.addEventListener('finished', introFinishedListener);
-
-            introAnimNames.forEach(name => {
-              const clip = THREE.AnimationClip.findByName(gltfCacheHero.animations, name);
-              if (clip) {
-                const action = mixerHero.clipAction(clip);
-                action.setLoop(THREE.LoopOnce, 1);
-                action.clampWhenFinished = true;
-                action.reset();
-                action.play();
-              }
-            });
-          } else {
-            playDefaultAnimationsForCurrentModel();
-          }
-        }
-
-        if (loaderHero) {
-          loaderHero.style.opacity = "0";
-          setTimeout(() => {
-            if (loaderHero) {
-              loaderHero.remove();
-              loaderHero = null;
-            }
-          }, 400);
-        }
-      },
-      (xhr) => {
-        if (xhr.total && loaderHero) {
-          const percent = (xhr.loaded / xhr.total) * 100;
-          loaderHero.textContent = `Loading interactive model... ${Math.round(percent)}%`;
-        }
-      },
-      (error) => {
-        console.error("Error al cargar el modelo 3D de Hydra:", error);
-        if (loaderHero) loaderHero.textContent = "Error loading model file.";
-      }
-    );
-  }
-
-  loadModelHeroIndex(currentModelIndexHero);
-
-  containerHero3D.addEventListener("dblclick", (e) => {
-    if (e.target.closest('button') || e.target.closest('.model-switch')) return;
-    if (!gltfCacheHero || !currentLoadedModelHero) return;
-
-    const modelScene = currentLoadedModelHero.children[0];
-    if (!modelScene) return;
-
-    if (mixerHero) {
-      mixerHero.stopAllAction();
-    } else {
-      mixerHero = new THREE.AnimationMixer(modelScene);
-    }
-
-    const targetAnimNames = ['mannequin_showcase_pose_I (interactive_I)', 'mannequin_rotation_360° (interactive_II)'];
-    let completedCount = 0;
-    let validClipsCount = 0;
-
-    targetAnimNames.forEach(animName => {
-      const clip = THREE.AnimationClip.findByName(gltfCacheHero.animations, animName);
-      if (clip) validClipsCount++;
-    });
-
-    if (validClipsCount === 0) {
-      playDefaultAnimationsForCurrentModel();
-      return;
-    }
-
-    const finishedListener = (event) => {
-      if (targetAnimNames.some(name => {
-        const c = THREE.AnimationClip.findByName(gltfCacheHero.animations, name);
-        return c && event.action.getClip() === c;
-      })) {
-        completedCount++;
-        if (completedCount >= validClipsCount) {
-          mixerHero.removeEventListener('finished', finishedListener);
-          playDefaultAnimationsForCurrentModel();
-        }
-      }
-    };
-
-    mixerHero.addEventListener('finished', finishedListener);
-
-    targetAnimNames.forEach(animName => {
-      const clip = THREE.AnimationClip.findByName(gltfCacheHero.animations, animName); 
-      if (clip) {
-        const action = mixerHero.clipAction(clip);
-        action.setLoop(THREE.LoopOnce, 1);
-        action.clampWhenFinished = true;
-        action.reset();
-        action.play();
-      }
-    });
-  });
-
-  let isDraggingHero = false;
-  let prevMousePosHero = { x: 0, y: 0 };
-  let isReturningHero = false;
-
-  containerHero3D.addEventListener("mousedown", (e) => {
-    if (e.target.closest('button') || e.target.closest('.model-switch')) return;
-    isDraggingHero = true;
-    isReturningHero = false;
-    prevMousePosHero = { x: e.clientX, y: e.clientY };
-  });
-
-  window.addEventListener("mousemove", (e) => {
-    if (!isDraggingHero) return;
-    const deltaX = e.clientX - prevMousePosHero.x;
-    const deltaY = e.clientY - prevMousePosHero.y;
-
-    groupHero.rotation.y += deltaX * 0.008;
-    groupHero.rotation.x += deltaY * 0.008;
-
-    prevMousePosHero = { x: e.clientX, y: e.clientY };
-  });
-
-  window.addEventListener("mouseup", () => {
-    if (isDraggingHero) {
-      isDraggingHero = false;
-      isReturningHero = true;
-    }
-  });
-
-  containerHero3D.addEventListener("touchstart", (e) => {
-    if (e.target.closest('button') || e.target.closest('.model-switch')) return;
-    if (e.touches.length === 1) {
-      isDraggingHero = true;
-      isReturningHero = false;
-      prevMousePosHero = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-    }
-  });
-
-  window.addEventListener("touchmove", (e) => {
-    if (!isDraggingHero || e.touches.length !== 1) return;
-    const deltaX = e.touches[0].clientX - prevMousePosHero.x;
-    const deltaY = e.touches[0].clientY - prevMousePosHero.y;
-
-    groupHero.rotation.y += deltaX * 0.008;
-    groupHero.rotation.x += deltaY * 0.008;
-
-    prevMousePosHero = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-  });
-
-  window.addEventListener("touchend", () => {
-    if (isDraggingHero) {
-      isDraggingHero = false;
-      isReturningHero = true;
-    }
-  });
-
-  containerHero3D.addEventListener("wheel", (e) => {
-    e.preventDefault();
-    isReturningZoomHero = false;
-
-    if (zoomTimeoutHero) clearTimeout(zoomTimeoutHero);
-
-    cameraHero.position.z += e.deltaY * 0.003;
-    cameraHero.position.z = Math.max(2.5, Math.min(9, cameraHero.position.z));
-
-    zoomTimeoutHero = setTimeout(() => {
-      isReturningZoomHero = true;
-    }, 400);
-  }, { passive: false });
-
-  function animateHero() {
-    requestAnimationFrame(animateHero);
-    const delta = clockHero.getDelta();
-    if (mixerHero) mixerHero.update(delta);
-
-    if (targetBoneHero && allowMouseTracking) {
-      const targetRotY = mouseHeroCoords.x * 0.6;
-      const targetRotX = mouseHeroCoords.y * 0.6;
-
-      targetBoneHero.rotation.y += (targetRotY - targetBoneHero.rotation.y) * 0.1;
-      targetBoneHero.rotation.x += (targetRotX - targetBoneHero.rotation.x) * 0.1;
-
-      const minYRotation = -0.25;
-      const maxYRotation = 0.75;
-      const minXRotation = -0.5;
-      const maxXRotation = 0.25;
-
-      targetBoneHero.rotation.y = Math.max(minYRotation, Math.min(maxYRotation, targetBoneHero.rotation.y));
-      targetBoneHero.rotation.x = Math.max(minXRotation, Math.min(maxXRotation, targetBoneHero.rotation.x));
-    }
-
-    if (isReturningZoomHero) {
-      cameraHero.position.z += (defaultCameraZ - cameraHero.position.z) * 0.05;
-
-      if (Math.abs(cameraHero.position.z - defaultCameraZ) < 0.001) {
-        cameraHero.position.z = defaultCameraZ;
-        isReturningZoomHero = false;
-      }
-    }
-
-    if (isReturningHero) {
-      groupHero.rotation.x += (0 - groupHero.rotation.x) * 0.05;
-      groupHero.rotation.y += (0 - groupHero.rotation.y) * 0.05;
-
-      if (Math.abs(groupHero.rotation.x) < 0.001 && Math.abs(groupHero.rotation.y) < 0.001) {
-        groupHero.rotation.x = 0;
-        groupHero.rotation.y = 0;
-        isReturningHero = false;
-      }
-    }
-
-    rendererHero.render(sceneHero, cameraHero);
-  }
-  animateHero();
-
-  window.addEventListener("resize", () => {
-    const width = containerHero3D.clientWidth;
-    const height = containerHero3D.clientHeight;
-    cameraHero.aspect = width / height;
-    cameraHero.updateProjectionMatrix();
-    rendererHero.setSize(width, height);
-  });
-});
-/// ==========================================================
-/// MAIN PAGE
-/// ==========================================================
-
-document.addEventListener("DOMContentLoaded", () => {
-  const hydraMainPageRightCustom = document.querySelector(".hydra-main-page-right-custom");
-  if (!hydraMainPageRightCustom) return;
-
-  if (document.getElementById("canvas-3d-container-hydra_mannequin_main_page")) return;
-
-  const containerHero3D = document.createElement("div");
-  containerHero3D.id = "canvas-3d-container-hydra_mannequin_main_page";
-  containerHero3D.className = "showcase-viewer-container interactive-model-box tilt-card floating-viewer hero-3d-box";
-
-  hydraMainPageRightCustom.prepend(containerHero3D);
-
-  let loaderHero = null;
-  const modelsListHero = [
-    {
-      path: 'hydra_material/models/vulak_main/vulak_light_render.glb',
-      name: 'Vulak',
-      animations: ['standard_mannequin']
-    },
-    {
-      path: 'hydra_material/models/vulak_main/vulak_dark_render.glb',
-      name: 'Vulak',
-      animations: ['standard_mannequin']
-    }
-  ];
-
-  let currentModelIndexHero = 1;
-  let gltfCacheHero = null;
-
-  let allowMouseTracking = false;
-  setTimeout(() => {
-    allowMouseTracking = true;
-  }, 1500);
-
-  const sceneHero = new THREE.Scene();
-  const cameraHero = new THREE.PerspectiveCamera(
-    45,
-    containerHero3D.clientWidth / containerHero3D.clientHeight,
-    0.1,
-    1000
-  );
-  
-  const defaultCameraZ = 2.825;
-  cameraHero.position.set(0, -0.075, defaultCameraZ);
-  cameraHero.rotation.x = 0.05;
-
-  let isReturningZoomHero = false;
-  let zoomTimeoutHero = null;
-
-  const rendererHero = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  rendererHero.setSize(containerHero3D.clientWidth, containerHero3D.clientHeight);
-  rendererHero.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  rendererHero.toneMapping = THREE.ReinhardToneMapping;
-  rendererHero.toneMappingExposure = 1.5;
-  containerHero3D.appendChild(rendererHero.domElement);
-
-  const ambientLightHero = new THREE.AmbientLight(0xffffff, 0.5);
-  sceneHero.add(ambientLightHero);
-
-  const dirLight1Hero = new THREE.DirectionalLight(0xffffff, 3);
-  dirLight1Hero.position.set(-1, 10, 7);
-  sceneHero.add(dirLight1Hero);
-
-  const dirLight2Hero = new THREE.DirectionalLight(0xffffff, 1);
-  dirLight2Hero.position.set(-5, -5, -5);
-  sceneHero.add(dirLight2Hero);
-
-  const groupHero = new THREE.Group();
-  sceneHero.add(groupHero);
-
-  let mixerHero = null;
-  const clockHero = new THREE.Clock();
-  const loaderInstanceHero = new THREE.GLTFLoader();
-  let currentLoadedModelHero = null;
-
-  let targetBoneHero = null;
-  const mouseHeroCoords = { x: 0, y: 0 };
-
-  window.addEventListener("mousemove", (e) => {
-    mouseHeroCoords.x = (e.clientX / window.innerWidth) * 2 - 1;
-    mouseHeroCoords.y = -(e.clientY / window.innerHeight) * 2 + 1;
-  });
-
-  function playDefaultAnimationsForCurrentModel() {
-    if (!currentLoadedModelHero || !gltfCacheHero) return;
-    const modelScene = currentLoadedModelHero.children[0];
-    if (!modelScene) return;
-
-    if (mixerHero) {
-      mixerHero.stopAllAction();
-    } else {
-      mixerHero = new THREE.AnimationMixer(modelScene);
-    }
-
-    const modelData = modelsListHero[currentModelIndexHero];
-    if (gltfCacheHero.animations && gltfCacheHero.animations.length > 0) {
-      modelData.animations.forEach(nombre => {
-        const clip = THREE.AnimationClip.findByName(gltfCacheHero.animations, nombre);
-        if (clip) {
-          const action = mixerHero.clipAction(clip);
-          action.reset();
-          action.play();
-        }
-      });
-    }
-  }
-
-  const bottomControlBarHero = document.createElement("div");
-  bottomControlBarHero.className = "model-switch-container";
-
-  const switchLabel = document.createElement("label");
-  switchLabel.className = "model-switch";
-
-  const switchInput = document.createElement("input");
-  switchInput.type = "checkbox";
-  
-  const sliderUi = document.createElement("span");
-  sliderUi.className = "model-slider-ui";
-
-  switchLabel.appendChild(switchInput);
-  switchLabel.appendChild(sliderUi);
-  bottomControlBarHero.appendChild(switchLabel);
-  containerHero3D.appendChild(bottomControlBarHero);
-
-  switchInput.addEventListener("change", () => {
-    currentModelIndexHero = switchInput.checked ? 0 : 1;
-    loadModelHeroIndex(currentModelIndexHero);
-  });
-
-  function loadModelHeroIndex(index) {
-    currentModelIndexHero = index;
-    switchInput.checked = (index === 0);
-
     if (currentLoadedModelHero) {
+
       groupHero.remove(currentLoadedModelHero);
+
       currentLoadedModelHero = null;
-    }
-    if (mixerHero) {
-      mixerHero.stopAllAction();
-      mixerHero = null;
+
     }
 
+    gltfCacheHero = null;
     targetBoneHero = null;
+
     const modelData = modelsListHero[index];
 
-    if (!loaderHero) {
-      loaderHero = document.createElement("div");
-      loaderHero.style.cssText = `
-        position: absolute;
-        inset: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: hsla(240, 17%, 2%, 0.7);
-        color: hsla(0, 0%, 100%, 1);
-        font-weight: 600;
-        z-index: 5;
-        transition: opacity 0.4s ease;
-      `;
-      containerHero3D.appendChild(loaderHero);
-    }
-    loaderHero.style.opacity = "1";
+    // Show loader
+
+    createLoaderHero();
+
     loaderHero.style.display = "flex";
-    loaderHero.textContent = `Loading interactive model... 0%`;
+    loaderHero.style.opacity = "1";
+
+    loaderHero.textContent =
+      "Loading interactive model... 0%";
+
 
     loaderInstanceHero.load(
+
       modelData.path,
+
+      // SUCCESS
+
       (gltf) => {
+
+        // Ignore outdated requests
+
+        if (requestId !== loadRequestIdHero) return;
+
         gltfCacheHero = gltf;
+
         const model = gltf.scene;
+
         model.scale.set(1, 1, 1);
-        model.rotation.y = -10;
+        model.rotation.y = -9.5;
+
+        // Center model
 
         const pivotWrapper = new THREE.Group();
+
         const box = new THREE.Box3().setFromObject(model);
-        const center = box.getCenter(new THREE.Vector3());
+
+        const center = box.getCenter(
+          new THREE.Vector3()
+        );
+
         model.position.sub(center);
 
         pivotWrapper.add(model);
+
         pivotWrapper.position.set(0, 0.05, 0);
+
         groupHero.add(pivotWrapper);
+
         currentLoadedModelHero = pivotWrapper;
 
-        targetBoneHero = model.getObjectByName('mannequin_head');
+        // Head tracking bone
 
-        const introAnimNames = ['mannequin_rotation_360° (interactive_III)']; 
-        const modelScene = currentLoadedModelHero.children[0];
-        
-        if (modelScene) {
-          mixerHero = new THREE.AnimationMixer(modelScene);
-          let introValidCount = 0;
-          let introCompletedCount = 0;
+        targetBoneHero = model.getObjectByName(
+          "mannequin_head"
+        );
 
-          introAnimNames.forEach(name => {
-            const clip = THREE.AnimationClip.findByName(gltfCacheHero.animations, name);
-            if (clip) introValidCount++;
-          });
 
-          if (introValidCount > 0) {
-            const introFinishedListener = (event) => {
-              if (introAnimNames.some(name => {
-                const c = THREE.AnimationClip.findByName(gltfCacheHero.animations, name);
-                return c && event.action.getClip() === c;
-              })) {
-                introCompletedCount++;
-                if (introCompletedCount >= introValidCount) {
-                  mixerHero.removeEventListener('finished', introFinishedListener);
-                  playDefaultAnimationsForCurrentModel();
-                }
-              }
-            };
+        // Intro animation
 
-            mixerHero.addEventListener('finished', introFinishedListener);
+        const introAnimNames = [
+          "mannequin_hi"
+        ];
 
-            introAnimNames.forEach(name => {
-              const clip = THREE.AnimationClip.findByName(gltfCacheHero.animations, name);
-              if (clip) {
-                const action = mixerHero.clipAction(clip);
-                action.setLoop(THREE.LoopOnce, 1);
-                action.clampWhenFinished = true;
-                action.reset();
-                action.play();
-              }
-            });
-          } else {
-            playDefaultAnimationsForCurrentModel();
+        const validIntroAnimations = introAnimNames.filter(
+          (name) => {
+
+            return THREE.AnimationClip.findByName(
+              gltfCacheHero.animations,
+              name
+            );
+
           }
+        );
+
+        mixerHero = new THREE.AnimationMixer(model);
+
+        if (validIntroAnimations.length > 0) {
+
+          playAnimationSequenceHero(validIntroAnimations);
+
+        } else {
+
+          playDefaultAnimationsForCurrentModel();
+
         }
+
+        removeLoaderHero();
+
+      },
+
+
+      // PROGRESS
+
+      (xhr) => {
+
+        if (
+          requestId !== loadRequestIdHero ||
+          !loaderHero
+        ) return;
+
+        if (xhr.total) {
+
+          const percent = Math.round(
+            (xhr.loaded / xhr.total) * 100
+          );
+
+          loaderHero.textContent =
+            `Loading interactive model... ${percent}%`;
+
+        }
+
+      },
+
+
+      // ERROR
+
+      (error) => {
+
+        if (requestId !== loadRequestIdHero) return;
+
+        console.error(
+          "Error al cargar el modelo 3D de Hydra:",
+          error
+        );
 
         if (loaderHero) {
-          loaderHero.style.opacity = "0";
-          setTimeout(() => {
-            if (loaderHero) {
-              loaderHero.remove();
-              loaderHero = null;
-            }
-          }, 400);
+          loaderHero.textContent =
+            "Error loading model file.";
         }
-      },
-      (xhr) => {
-        if (xhr.total && loaderHero) {
-          const percent = (xhr.loaded / xhr.total) * 100;
-          loaderHero.textContent = `Loading interactive model... ${Math.round(percent)}%`;
-        }
-      },
-      (error) => {
-        console.error("Error al cargar el modelo 3D de Hydra:", error);
-        if (loaderHero) loaderHero.textContent = "Error loading model file.";
+
       }
+
     );
+
   }
+
+
+  // Initial model
 
   loadModelHeroIndex(currentModelIndexHero);
 
+
+  /// ==========================================================
+  /// 09. DOUBLE CLICK ANIMATIONS
+  /// ==========================================================
+
   containerHero3D.addEventListener("dblclick", (e) => {
-    if (e.target.closest('button') || e.target.closest('.model-switch')) return;
+
+    if (
+      e.target.closest("button") ||
+      e.target.closest(".model-switch")
+    ) return;
+
     if (!gltfCacheHero || !currentLoadedModelHero) return;
 
-    const modelScene = currentLoadedModelHero.children[0];
-    if (!modelScene) return;
+    playAnimationSequenceHero([
 
-    if (mixerHero) {
-      mixerHero.stopAllAction();
-    } else {
-      mixerHero = new THREE.AnimationMixer(modelScene);
-    }
+      "mannequin_showcase_pose_I (interactive_I)",
 
-    const targetAnimNames = ['mannequin_showcase_pose_I (interactive_I)', 'mannequin_rotation_360° (interactive_II)'];
-    let completedCount = 0;
-    let validClipsCount = 0;
+      "mannequin_rotation"
 
-    targetAnimNames.forEach(animName => {
-      const clip = THREE.AnimationClip.findByName(gltfCacheHero.animations, animName);
-      if (clip) validClipsCount++;
-    });
+    ]);
 
-    if (validClipsCount === 0) {
-      playDefaultAnimationsForCurrentModel();
-      return;
-    }
-
-    const finishedListener = (event) => {
-      if (targetAnimNames.some(name => {
-        const c = THREE.AnimationClip.findByName(gltfCacheHero.animations, name);
-        return c && event.action.getClip() === c;
-      })) {
-        completedCount++;
-        if (completedCount >= validClipsCount) {
-          mixerHero.removeEventListener('finished', finishedListener);
-          playDefaultAnimationsForCurrentModel();
-        }
-      }
-    };
-
-    mixerHero.addEventListener('finished', finishedListener);
-
-    targetAnimNames.forEach(animName => {
-      const clip = THREE.AnimationClip.findByName(gltfCacheHero.animations, animName); 
-      if (clip) {
-        const action = mixerHero.clipAction(clip);
-        action.setLoop(THREE.LoopOnce, 1);
-        action.clampWhenFinished = true;
-        action.reset();
-        action.play();
-      }
-    });
   });
+
+
+  /// ==========================================================
+  /// 10. MANUAL MODEL ROTATION
+  /// ==========================================================
 
   let isDraggingHero = false;
-  let prevMousePosHero = { x: 0, y: 0 };
+
+  let prevMousePosHero = {
+    x: 0,
+    y: 0
+  };
+
   let isReturningHero = false;
 
-  containerHero3D.addEventListener("mousedown", (e) => {
-    if (e.target.closest('button') || e.target.closest('.model-switch')) return;
+
+  containerHero3D.addEventListener("pointerdown", (e) => {
+
+    if (
+      e.target.closest("button") ||
+      e.target.closest(".model-switch")
+    ) return;
+
+    if (e.button !== 0 && e.pointerType !== "touch") return;
+
     isDraggingHero = true;
+
     isReturningHero = false;
-    prevMousePosHero = { x: e.clientX, y: e.clientY };
+
+    prevMousePosHero = {
+      x: e.clientX,
+      y: e.clientY
+    };
+
   });
 
-  window.addEventListener("mousemove", (e) => {
+
+  window.addEventListener("pointermove", (e) => {
+
     if (!isDraggingHero) return;
+
     const deltaX = e.clientX - prevMousePosHero.x;
+
     const deltaY = e.clientY - prevMousePosHero.y;
 
     groupHero.rotation.y += deltaX * 0.008;
+
     groupHero.rotation.x += deltaY * 0.008;
 
-    prevMousePosHero = { x: e.clientX, y: e.clientY };
+    prevMousePosHero = {
+      x: e.clientX,
+      y: e.clientY
+    };
+
   });
 
-  window.addEventListener("mouseup", () => {
-    if (isDraggingHero) {
-      isDraggingHero = false;
-      isReturningHero = true;
-    }
-  });
 
-  containerHero3D.addEventListener("touchstart", (e) => {
-    if (e.target.closest('button') || e.target.closest('.model-switch')) return;
-    if (e.touches.length === 1) {
-      isDraggingHero = true;
-      isReturningHero = false;
-      prevMousePosHero = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-    }
-  });
+  function stopDraggingHero() {
 
-  window.addEventListener("touchmove", (e) => {
-    if (!isDraggingHero || e.touches.length !== 1) return;
-    const deltaX = e.touches[0].clientX - prevMousePosHero.x;
-    const deltaY = e.touches[0].clientY - prevMousePosHero.y;
+    if (!isDraggingHero) return;
 
-    groupHero.rotation.y += deltaX * 0.008;
-    groupHero.rotation.x += deltaY * 0.008;
+    isDraggingHero = false;
 
-    prevMousePosHero = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-  });
+    isReturningHero = true;
 
-  window.addEventListener("touchend", () => {
-    if (isDraggingHero) {
-      isDraggingHero = false;
-      isReturningHero = true;
-    }
-  });
+  }
+
+
+  window.addEventListener("pointerup", stopDraggingHero);
+
+  window.addEventListener("pointercancel", stopDraggingHero);
+
+
+  /// ==========================================================
+  /// 11. ZOOM CONTROLLER
+  /// ==========================================================
 
   containerHero3D.addEventListener("wheel", (e) => {
+
     e.preventDefault();
+
     isReturningZoomHero = false;
 
-    if (zoomTimeoutHero) clearTimeout(zoomTimeoutHero);
+    if (zoomTimeoutHero) {
+      clearTimeout(zoomTimeoutHero);
+    }
 
     cameraHero.position.z += e.deltaY * 0.003;
-    cameraHero.position.z = Math.max(2.5, Math.min(9, cameraHero.position.z));
+
+    cameraHero.position.z = Math.max(
+      2.5,
+      Math.min(9, cameraHero.position.z)
+    );
 
     zoomTimeoutHero = setTimeout(() => {
+
       isReturningZoomHero = true;
+
     }, 400);
+
   }, { passive: false });
 
+
+  /// ==========================================================
+  /// 12. ANIMATION LOOP
+  /// ==========================================================
+
   function animateHero() {
+
     requestAnimationFrame(animateHero);
+
     const delta = clockHero.getDelta();
-    if (mixerHero) mixerHero.update(delta);
+
+    // Update model animations
+
+    if (mixerHero) {
+      mixerHero.update(delta);
+    }
+
+
+    // Head tracking
 
     if (targetBoneHero && allowMouseTracking) {
+
       const targetRotY = mouseHeroCoords.x * 0.6;
+
       const targetRotX = mouseHeroCoords.y * 0.6;
 
-      targetBoneHero.rotation.y += (targetRotY - targetBoneHero.rotation.y) * 0.1;
-      targetBoneHero.rotation.x += (targetRotX - targetBoneHero.rotation.x) * 0.1;
+      targetBoneHero.rotation.y +=
+        (targetRotY - targetBoneHero.rotation.y) * 0.1;
+
+      targetBoneHero.rotation.x +=
+        (targetRotX - targetBoneHero.rotation.x) * 0.1;
 
       const minYRotation = -0.25;
       const maxYRotation = 0.75;
+
       const minXRotation = -0.5;
       const maxXRotation = 0.25;
 
-      targetBoneHero.rotation.y = Math.max(minYRotation, Math.min(maxYRotation, targetBoneHero.rotation.y));
-      targetBoneHero.rotation.x = Math.max(minXRotation, Math.min(maxXRotation, targetBoneHero.rotation.x));
+      targetBoneHero.rotation.y = Math.max(
+        minYRotation,
+        Math.min(maxYRotation, targetBoneHero.rotation.y)
+      );
+
+      targetBoneHero.rotation.x = Math.max(
+        minXRotation,
+        Math.min(maxXRotation, targetBoneHero.rotation.x)
+      );
+
     }
+
+
+    // Automatic zoom return
 
     if (isReturningZoomHero) {
-      cameraHero.position.z += (defaultCameraZ - cameraHero.position.z) * 0.05;
 
-      if (Math.abs(cameraHero.position.z - defaultCameraZ) < 0.001) {
+      cameraHero.position.z +=
+        (defaultCameraZ - cameraHero.position.z) * 0.05;
+
+      if (
+        Math.abs(cameraHero.position.z - defaultCameraZ) < 0.001
+      ) {
+
         cameraHero.position.z = defaultCameraZ;
+
         isReturningZoomHero = false;
+
       }
+
     }
+
+
+    // Automatic rotation return
 
     if (isReturningHero) {
-      groupHero.rotation.x += (0 - groupHero.rotation.x) * 0.05;
-      groupHero.rotation.y += (0 - groupHero.rotation.y) * 0.05;
 
-      if (Math.abs(groupHero.rotation.x) < 0.001 && Math.abs(groupHero.rotation.y) < 0.001) {
+      groupHero.rotation.x +=
+        (0 - groupHero.rotation.x) * 0.0125;
+
+      groupHero.rotation.y +=
+        (0 - groupHero.rotation.y) * 0.0125;
+
+      if (
+        Math.abs(groupHero.rotation.x) < 0.001 &&
+        Math.abs(groupHero.rotation.y) < 0.001
+      ) {
+
         groupHero.rotation.x = 0;
         groupHero.rotation.y = 0;
+
         isReturningHero = false;
+
       }
+
     }
 
+
+    // Render scene
+
     rendererHero.render(sceneHero, cameraHero);
+
   }
+
   animateHero();
 
+
+  /// ==========================================================
+  /// 13. RESPONSIVE RESIZE
+  /// ==========================================================
+
   window.addEventListener("resize", () => {
+
     const width = containerHero3D.clientWidth;
+
     const height = containerHero3D.clientHeight;
+
+    if (!width || !height) return;
+
     cameraHero.aspect = width / height;
+
     cameraHero.updateProjectionMatrix();
+
     rendererHero.setSize(width, height);
+
   });
+
 });
+
 
 /// ==========================================================
 /// ABOUT ME
@@ -1727,20 +1850,6 @@ document.addEventListener("DOMContentLoaded", function () {
   hydra_gallery_art_camera.position.set(0.2, 0.9, hydra_gallery_art_default_camera_z);
   hydra_gallery_art_camera.rotation.x = -0.375; 
 
-  // Listener de audio de Three.js vinculado a la cámara
-  const hydra_audio_listener = new THREE.AudioListener();
-  hydra_gallery_art_camera.add(hydra_audio_listener);
-
-  // Instancia del sonido sincronizable en la timeline de la escena 3D
-  const sceneAudio = new THREE.Audio(hydra_audio_listener);
-  const audioLoader = new THREE.AudioLoader();
-  
-  audioLoader.load('hydra_material/sounds/hammer_v2.mp3', function(buffer) {
-    sceneAudio.setBuffer(buffer);
-    sceneAudio.setLoop(true);
-    sceneAudio.setVolume(0); // Inicia silenciado hasta hacer hover
-  });
-
   let isReturningZoom2 = false;
   let zoomTimeout2 = null;
 
@@ -1774,18 +1883,6 @@ document.addEventListener("DOMContentLoaded", function () {
   if (getComputedStyle(hydra_gallery_art_container).position === "static") {
     hydra_gallery_art_container.style.position = "relative";
   }
-
-  // Control de volumen por hover en el contenedor
-  hydra_gallery_art_container.addEventListener("mouseenter", () => {
-    sceneAudio.setVolume(0.5);
-    if (!sceneAudio.isPlaying && sceneAudio.buffer) {
-      sceneAudio.play();
-    }
-  });
-
-  hydra_gallery_art_container.addEventListener("mouseleave", () => {
-    sceneAudio.setVolume(0);
-  });
 
   const cornerArrowStyle = `
     position: absolute;
@@ -1826,10 +1923,6 @@ document.addEventListener("DOMContentLoaded", function () {
     if (mixer2) {
       mixer2.stopAllAction();
       mixer2 = null;
-    }
-
-    if (sceneAudio.isPlaying) {
-      sceneAudio.stop();
     }
 
     const hydra_gallery_art_model_data = hydra_gallery_art_models_list[index];
@@ -1883,12 +1976,6 @@ document.addEventListener("DOMContentLoaded", function () {
               action.play();
             }
           });
-        }
-
-        // Sincronizar el inicio del reproductor de audio interno al cargar el modelo
-        if (sceneAudio.buffer) {
-          sceneAudio.offset = 0;
-          sceneAudio.play();
         }
 
         if (hydra_gallery_art_loader) {
@@ -2043,6 +2130,127 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 /// ==========================================================
+/// MODEL STORE
+/// ==========================================================
+
+
+
+// ==========================================================
+// HYDRA RENDER GALLERY
+// ==========================================================
+
+document.addEventListener("DOMContentLoaded", () => {
+
+  const gallery = document.querySelector(".hydra_render_gallery");
+
+  if (!gallery) return;
+
+  const image = gallery.querySelector(".hydra_render_gallery-image");
+  const prevButton = gallery.querySelector(".hydra_render_gallery-prev");
+  const nextButton = gallery.querySelector(".hydra_render_gallery-next");
+  const dotsContainer = gallery.querySelector(".hydra_render_gallery-dots");
+
+  // RUTAS DE LAS IMÁGENES: reemplázalas por tus renders
+  const renders = [
+    "./hydra_material/renders/render_01.png",
+    "./hydra_material/renders/render_02.png",
+    "./hydra_material/renders/render_03.png",
+    "./hydra_material/renders/render_04.png",
+    "./hydra_material/renders/render_05.png"
+  ];
+
+  let currentIndex = 0;
+  let autoplay;
+
+  // Crear indicadores
+  renders.forEach((render, index) => {
+    const dot = document.createElement("button");
+
+    dot.classList.add("hydra_render_gallery-dot");
+    dot.setAttribute("aria-label", `Ver render ${index + 1}`);
+
+    dot.addEventListener("click", () => {
+      showRender(index);
+      restartAutoplay();
+    });
+
+    dotsContainer.appendChild(dot);
+  });
+
+  const dots = dotsContainer.querySelectorAll(".hydra_render_gallery-dot");
+
+  // Mostrar imagen
+  function showRender(index) {
+
+    currentIndex = (index + renders.length) % renders.length;
+
+    image.classList.add("render-fade-out");
+
+    setTimeout(() => {
+
+      image.src = renders[currentIndex];
+
+      image.onload = () => {
+        image.classList.remove("render-fade-out");
+        image.classList.add("render-fade-in");
+
+        setTimeout(() => {
+          image.classList.remove("render-fade-in");
+        }, 450);
+      };
+
+    }, 200);
+
+    // Actualizar indicadores
+    dots.forEach((dot, i) => {
+      dot.classList.toggle("active", i === currentIndex);
+    });
+  }
+
+  // Botón anterior
+  prevButton.addEventListener("click", () => {
+    showRender(currentIndex - 1);
+    restartAutoplay();
+  });
+
+  // Botón siguiente
+  nextButton.addEventListener("click", () => {
+    showRender(currentIndex + 1);
+    restartAutoplay();
+  });
+
+  // Cambio automático
+  function startAutoplay() {
+    stopAutoplay();
+
+    autoplay = setInterval(() => {
+      showRender(currentIndex + 1);
+    }, 5000);
+  }
+
+  function stopAutoplay() {
+    clearInterval(autoplay);
+  }
+
+  function restartAutoplay() {
+    startAutoplay();
+  }
+
+  // Pausar al pasar el cursor
+  gallery.addEventListener("mouseenter", stopAutoplay);
+  gallery.addEventListener("mouseleave", startAutoplay);
+
+  // Pausar al navegar con teclado
+  gallery.addEventListener("focusin", stopAutoplay);
+  gallery.addEventListener("focusout", startAutoplay);
+
+  // Inicializar
+  showRender(0);
+  startAutoplay();
+
+});
+
+/// ==========================================================
 /// TOOLS
 /// ==========================================================
 
@@ -2051,7 +2259,33 @@ document.addEventListener("DOMContentLoaded", function () {
 /// PERSONAL ADDONS
 /// ==========================================================
 
+/// ==========================================================
+/// PERSONAL ADDONS
+/// ==========================================================
 
+const addonTags = {
+  tag1: "Bedrock",
+  tag2: "Java",
+  tag3: "Addon",
+  tag4: "Texture pack",
+  tag5: "Mod",
+  tag6: "Plugin",
+  tag7: "Asset",
+  tag8: "Shader",
+  tag9: "UI",
+  tag10: "Null"
+};
+
+document.querySelectorAll("#projects .project-card").forEach(card => {
+  Object.entries(addonTags).forEach(([key, name]) => {
+    if (card.dataset[key] === "true") {
+      const span = document.createElement("span");
+      span.className = "addon-tag";
+      span.textContent = name;
+      card.appendChild(span);
+    }
+  });
+});
 
 /// ==========================================================
 /// PERSONAL PLUGINS
@@ -2091,53 +2325,27 @@ document.addEventListener("DOMContentLoaded", function () {
 // CONFIGURACIÓN DE VOLUMEN NORMAL (0.0 a 1.0)
 // ==========================================
 // Configuración global de volumen
-const AUDIO_NORMAL_VOLUME = 0; // Volumen de la música de fondo
+const AUDIO_NORMAL_VOLUME = 0.5; // Volumen de la música de fondo
 
 // Control global exclusivo para la música de fondo
-let hasUserInteracted = false;
-
 document.addEventListener("DOMContentLoaded", function() {
   const audio = document.getElementById('backgroundAudio');
   const btn = document.getElementById('audioToggleBtn');
-  
+
   if (audio && btn) {
     audio.volume = AUDIO_NORMAL_VOLUME;
-    
-    // Estado inicial visual: Encendido (ON) desde el inicio
-    btn.setAttribute('data-muted', 'false');
+    audio.pause();
+    audio.currentTime = 0;
+    audio.muted = true;
+
+    // Estado inicial visual: apagado (OFF)
+    btn.setAttribute('data-muted', 'true');
+
     const waves = btn.querySelector('.audio-waves');
     const slash = btn.querySelector('.audio-slash');
-    if (waves) waves.style.display = 'block';
-    if (slash) slash.style.display = 'none';
 
-    // Función que arranca la música de fondo ante la primera interacción del usuario
-    const triggerAudioPlayback = () => {
-      if (!hasUserInteracted) {
-        hasUserInteracted = true;
-        
-        window.removeEventListener('click', triggerAudioPlayback);
-        window.removeEventListener('wheel', triggerAudioPlayback);
-        window.removeEventListener('keydown', triggerAudioPlayback);
-
-        audio.muted = false;
-        audio.volume = 0;
-        
-        const playPromise = audio.play();
-        if (playPromise !== undefined) {
-          playPromise.then(() => {
-            fadeInAudio(audio, AUDIO_NORMAL_VOLUME, 1000);
-          }).catch(err => {
-            console.log("Reproducción de música bloqueada por el navegador:", err);
-            hasUserInteracted = false; 
-          });
-        }
-      }
-    };
-
-    // Escuchadores globales solo para la música de fondo
-    window.addEventListener('click', triggerAudioPlayback, { once: true });
-    window.addEventListener('wheel', triggerAudioPlayback, { once: true });
-    window.addEventListener('keydown', triggerAudioPlayback, { once: true });
+    if (waves) waves.style.display = 'none';
+    if (slash) slash.style.display = 'block';
   }
 });
 
@@ -2224,10 +2432,34 @@ document.addEventListener("DOMContentLoaded", () => {
   if (hoverSound) {
     hoverSound.volume = 0.125;
     let isCooldown = false;
-    const cooldownTime = 525; // Cooldown en milisegundos
+    const cooldownTime = 525;
 
     const cards = document.querySelectorAll(
-      ".hydra-main-page-card, .hydra_about_me_card, .hydra_skills_card, .hydra_card, .project-card, .hydra_gallery_art_card-item"
+      [
+        // Tarjetas originales
+        ".hydra-main-page-card",
+        ".hydra_about_me_card",
+        ".hydra_skills_card",
+        ".hydra_card",
+        ".project-card",
+        ".hydra_gallery_art_card-item",
+
+        // Contact me
+        ".hydra_contact_card_single_link",
+
+        // Workflow
+        "#hydra_workflow_section .timeline > div",
+
+        // Model store
+        ".hydra-market-featured",
+        ".hydra-market-product",
+
+        // Render gallery
+        "#render-gallery .hydra-render-frame",
+
+        // Featured models
+        ".hydra_interactive_showcase_card"
+      ].join(", ")
     );
 
     cards.forEach(card => {
@@ -2236,8 +2468,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
         isCooldown = true;
         hoverSound.currentTime = 0;
+
         hoverSound.play().catch(error => {
-          // Si el navegador bloquea el audio de hover antes de cualquier interacción del usuario, lo ignoramos silenciosamente
+          // Ignorar bloqueos de reproducción del navegador
         });
 
         setTimeout(() => {

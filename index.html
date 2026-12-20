@@ -53,6 +53,21 @@
       <line class="audio-slash" x1="1" y1="1" x2="23" y2="23" style="display: none;"></line>
     </svg>
   </button>
+  <button
+  class="hydra_navigation_bar__night-btn"
+  id="nightModeToggle"
+  type="button"
+  aria-label="Activate Deep Night Mode"
+  aria-pressed="false"
+  title="Deep Night Mode"
+>
+  <svg viewBox="0 0 24 24" fill="none"
+       stroke="currentColor" stroke-width="2"
+       stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5
+             8.5 8.5 0 1 0 20.5 14.5Z"/>
+  </svg>
+</button>
 
 <audio id="backgroundAudio" loop preload="auto">
   <source src="hydra_material/sounds/Tokyo Music Walker - Way Home.mp3" type="audio/mpeg">
@@ -2160,7 +2175,12 @@ ARTWORK GALLERY
 
         <!-- Columna Derecha: Imagen Destacada (o reproductor de video) -->
         <div class="hydra_gallery_art_card-preview" style="display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 30px;">
-          
+
+          <!-- Visor 3D integrado en la columna derecha -->
+          <div id="hydra_gallery_art_canvas-3d-container" class="tilt-card">
+            <div id="hydra_gallery_art_model-loader" style="position: absolute; color: var(--muted); font-weight: 600; letter-spacing: 1px; pointer-events: none;">Loading interactive model...</div>
+          </div>
+
           <!-- Contenedor de la línea azul y textos de referencia -->
           <div style="width: 100%; display: flex; flex-direction: column; align-items: center; margin: 0px 0px -980px 0px; z-index: 2;">
             <!-- Línea con color directo y brillo a juego -->
@@ -2182,16 +2202,180 @@ ARTWORK GALLERY
 
       </div> <!-- Cierra .showcase-layout -->
 
-      <!-- Segundo Visor 3D Interactivo debajo del Showcase -->
-      <div class="hydra_gallery_art_card-wrapper" style="margin: 60px auto 40px auto;">
-        <div class="section-heading" style="margin-bottom: 16px;">
-        </div>
-        <div id="hydra_gallery_art_canvas-3d-container" class="tilt-card" style="position: relative; margin: -1000px -200px 0px; border: 0px solid var(--border); border-radius: 24px; display: flex; align-items: center; justify-content: center;">
-          <div id="hydra_gallery_art_model-loader" style="position: absolute; color: var(--muted); font-weight: 600; letter-spacing: 1px; pointer-events: none;">Loading interactive model...</div>
-        </div>
+    </section>  
+
+
+<!-- /*
+==========================================================
+RENDER GALLERY
+==========================================================
+*/ -->
+
+<section id="render-gallery" class="section reveal">
+  <div class="section-heading">
+    <div>
+      <p class="section-tag">Render showcase</p>
+      <h2>Render gallery</h2>
+      <p class="section-intro">A selection of renders from my work.</p>
+    </div>
+  </div>
+
+  <div class="hydra-render-slider" data-render-slider>
+    <button class="hydra-render-arrow hydra-render-prev" type="button" aria-label="Previous render">&#10094;</button>
+    <div class="hydra-render-frame">
+      <img class="hydra-render-image" src="./hydra_material/render_gallery/render_I.png" alt="Render 1" loading="lazy">
+      <span class="hydra-render-counter" aria-live="polite">01 / 05</span>
+    </div>
+    <button class="hydra-render-arrow hydra-render-next" type="button" aria-label="Next render">&#10095;</button>
+  </div>
+  <div class="hydra-render-dots" aria-label="Choose a render">
+    <button type="button" class="active" aria-label="Render 1" aria-current="true"></button>
+    <button type="button" aria-label="Render 2"></button>
+    <button type="button" aria-label="Render 3"></button>
+    <button type="button" aria-label="Render 4"></button>
+    <button type="button" aria-label="Render 5"></button>
+  </div>
+</section>
+
+<!-- /*
+==========================================================
+MODEL STORE
+==========================================================
+*/ -->
+
+<section id="hydra-market" class="section reveal">
+
+  <div class="section-heading hydra-market-heading">
+    <div>
+      <p class="section-tag">Hydra marketplace</p>
+      <h2>Model store</h2>
+      <p class="section-intro">
+        Here you can buy my model stuff for your use in my Kofi/Patreon.
+      </p>
+    </div>
+  </div>
+
+  <!-- FEATURED PRODUCT -->
+  <a class="hydra-market-featured" href="https://ko-fi.com/s/562bfd5b35"
+     aria-label="Ask about the featured product">
+
+    <div class="hydra-market-featured-image">
+
+      <img src="./hydra_material/model_store/model_01.png"
+           alt="Featured product preview"
+           loading="lazy">
+
+      <span class="hydra-market-featured-stamp">
+        FEATURED MODEL
+      </span>
+
+      <span class="hydra-market-image-number">
+        
+      </span>
+
+    </div>
+
+    <div class="hydra-market-featured-info">
+
+      <div class="hydra-market-featured-details">
+
+        <span class="hydra-market-kicker">
+          MAIN MODEL / 001
+        </span>
+
+        <h3>Diansu Invictus Armor</h3>
+
+        <p>
+          A highlighted creation from my gallery.
+          Includes multiple model formats and pixel art icon.
+        </p>
+
       </div>
 
-    </section>  
+      <span class="hydra-market-cta">
+        BUY $10.00
+      </span>
+
+    </div>
+
+  </a>
+
+  <!-- PRODUCT GRID -->
+  <div class="hydra-market-side-grid">
+
+    <article class="hydra-market-product">
+      <div class="hydra-market-product-image">
+        <img src="./hydra_material/model_store/model_02.png" alt="Product 02">
+      </div>
+
+      <div class="hydra-market-product-info">
+        <h3>Gold Paladin Armor</h3>
+                <p>
+          A highlighted creation from my gallery.
+          Includes multiple model formats and pixel art icon.
+        </p>
+
+        <a class="hydra-market-price" href="https://ko-fi.com/s/345128174a" target="_blank" rel="noopener noreferrer">
+          BUY $10.00 <span>↗</span>
+        </a>
+      </div>
+    </article>
+
+    <article class="hydra-market-product">
+      <div class="hydra-market-product-image">
+        <img src="./hydra_material/model_store/model_03.png" alt="Product 03">
+      </div>
+
+      <div class="hydra-market-product-info">
+        <h3>Gabriel's Armor</h3>
+        <p>
+          A highlighted creation from my gallery.
+          Includes multiple model formats and pixel art icon.
+        </p>
+
+        <a class="hydra-market-price" href="https://ko-fi.com/s/869e80f394" target="_blank" rel="noopener noreferrer">
+          BUY $10.00 <span>↗</span>
+        </a>
+      </div>
+    </article>
+
+    <article class="hydra-market-product">
+      <div class="hydra-market-product-image">
+        <img src="./hydra_material/model_store/model_04.png" alt="Product 04">
+      </div>
+
+      <div class="hydra-market-product-info">
+        <h3>Green knight</h3>
+        <p>
+          A highlighted creation from my gallery.
+          Includes multiple model formats and pixel art icon.
+        </p>
+
+        <a class="hydra-market-price" href="https://ko-fi.com/s/e6428a37ec" target="_blank" rel="noopener noreferrer">
+          BUY FREE <span>↗</span>
+        </a>
+      </div>
+    </article>
+
+    <article class="hydra-market-product">
+      <div class="hydra-market-product-image">
+        <img src="./hydra_material/placeholders/mcmodels_placeholder.png" alt="Product 05">
+      </div>
+
+      <div class="hydra-market-product-info">
+        <h3>Cooming soon</h3>
+        <p>-</p>
+
+        <a class="hydra-market-price" href="#" target="_blank" rel="noopener noreferrer">
+          BUY $00.00 <span>↗</span>
+        </a>
+      </div>
+    </article>
+
+  </div>
+
+</section>
+
 
 <!-- /* 
 ==========================================================
@@ -2207,23 +2391,31 @@ TOOLS
   </p>
   <div class="hydra-grid">
     
-    <div id="hydra_tools_info_card_blockbench" class="hydra_card">
-      <span>01 | Models</span>
-      <h3>Blockbench</h3>
-      <p>With blockbench i can do all type of models for all platforms Entities, armors, weapons, tools, cosmetics, and renders!!.</p>
-    </div>
 
-    <div id="hydra_tools_info_card_pixel_studio" class="hydra_card">
-      <span>02 | Pixel art</span>
-      <h3>Pixel studio</h3>
-      <p>With Pixel Studio I can make 16x items, 2D blocks, boss bars, and more.</p>
-    </div>
+  <a id="hydra_tools_info_card_blockbench" class="hydra_card"
+     href="https://blockbench.net/"
+     target="_blank" rel="noopener noreferrer">
+    <span>01 | Models</span>
+    <h3>Blockbench</h3>
+    <p>With blockbench i can do all type of models for all platforms Entities, armors, weapons, tools, cosmetics, and renders!!.</p>
+  </a>
 
-    <div id="hydra_tools_info_card_custom_ui" class="hydra_card">
-      <span>03 | Showcase</span>
-      <h3>Photoshop</h3>
-      <p>To edit thmnails, titles, images and showcases.</p>
-    </div>
+  <a id="hydra_tools_info_card_pixel_studio" class="hydra_card"
+     href="https://store.steampowered.com/app/1204050/Pixel_Studio_pixel_art_editor/"
+     target="_blank" rel="noopener noreferrer">
+    <span>02 | Pixel art</span>
+    <h3>Pixel studio</h3>
+    <p>With Pixel Studio I can make 16x items, 2D blocks, boss bars, and more.</p>
+  </a>
+
+  <a id="hydra_tools_info_card_custom_ui" class="hydra_card"
+     href="https://angytrender.com/"
+     target="_blank" rel="noopener noreferrer">
+    <span>03 | Showcase</span>
+    <h3>Angyt Render Studio</h3>
+    <p>To edit renders, titles, images and showcases.</p>
+  </a>
+
 
   </div>
 </section>
@@ -2247,106 +2439,141 @@ PERSONAL ADDONS
 
       </div>
 
-<div class="projects-grid">
-        <a class="project-card tilt-card" href="https://www.curseforge.com/minecraft-bedrock/texture-packs/hydra-team-reforged-armors" target="_blank" rel="noopener noreferrer">
+      <div class="projects-grid">
+        <a class="project-card tilt-card"
+           data-tag1="true"
+           data-tag4="true"
+           href="https://www.curseforge.com/minecraft-bedrock/texture-packs/hydra-team-reforged-armors" target="_blank" rel="noopener noreferrer">
           <img class="portada" src="./hydra_material/thumbnails/personal_addons/reforged_armors_thumbnail.png" alt="Dynamic Light addon cover">
           <h3>Reforged armors</h3>
           <p>By: Vulak</p>
-          <span>Modeling</span>
+          <span>Modeling & Devloping</span>
         </a>
 
-        <a class="project-card tilt-card" href="https://www.curseforge.com/minecraft-bedrock/addons/dark-lightning-addon" target="_blank" rel="noopener noreferrer">
+        <a class="project-card tilt-card" data-tag1="true" 
+           data-tag1="true"
+           data-tag4="true"
+           href="https://www.curseforge.com/minecraft-bedrock/texture-packs/reforged-armor-name" target="_blank" rel="noopener noreferrer">
+          <img class="portada" src="./hydra_material/thumbnails/personal_addons/reforged_name_thumbnail.png" alt="StoneTombs addon cover">
+          <h3>Reforged armor name</h3>
+          <p>By: Vulak</p>
+          <span>Modeling & Devloping</span>
+      </a>
+      
+        <a class="project-card tilt-card" data-tag1="true" 
+           data-tag1="true"
+           data-tag4="true"
+           href="https://www.curseforge.com/minecraft-bedrock/texture-packs/hydra-team-reforged-armor-stand-v1" target="_blank" rel="noopener noreferrer">
+          <img class="portada" src="./hydra_material/thumbnails/personal_addons/reforged_mannequin_thumbnail.png" alt="System Crossbow addon cover">
+          <h3>Reforged Armor Stand</h3>
+          <p>By: Vulak</p>
+          <span>Modeling & Devloping</span>
+        </a>
+      
+        <a class="project-card tilt-card" data-tag1="true" 
+           data-tag1="true"
+           data-tag3="true"
+           href="https://www.curseforge.com/minecraft-bedrock/addons/jacko" target="_blank" rel="noopener noreferrer">
+          <img class="portada" src="./hydra_material/thumbnails/personal_addons/jacko_thumbnail.png" alt="Project 14 cover">
+          <h3>Jack'o</h3>
+          <p>By: Vulak & Hamleth Harena</p>
+          <span>Modeling</span>
+        </a>
+      
+        <a class="project-card tilt-card" data-tag1="true" 
+           data-tag1="true"
+           data-tag3="true"
+           href="https://www.curseforge.com/minecraft-bedrock/addons/dark-lightning-addon" target="_blank" rel="noopener noreferrer">
           <img class="portada" src="./hydra_material/thumbnails/personal_addons/dark_lightning_thumbnail.png" alt="Definitive Tree Capitator addon cover">
           <h3>Dark lightning addon</h3>
-          <p>By: Vulak</p>
+          <p>By: Vulak & AngelosoYT</p>
           <span>Modeling</span>
         </a>
-
-        <a class="project-card tilt-card" href="https://www.curseforge.com/minecraft-bedrock/addons/pure-diamond-v1" target="_blank" rel="noopener noreferrer">
+      
+        <a class="project-card tilt-card" data-tag1="true" 
+           data-tag1="true"
+           data-tag3="true"
+           href="https://www.curseforge.com/minecraft-bedrock/addons/knight-ascension-addon" target="_blank" rel="noopener noreferrer">
+          <img class="portada" src="./hydra_material/thumbnails/personal_addons/knight_thumbnail.png" alt="Hammer Time addon cover">
+          <h3>Knight Ascension</h3>
+          <p>By: Vulak & AngelosoYT</p>
+          <span>Modeling</span>
+        </a>
+      
+        <a class="project-card tilt-card" data-tag1="true" 
+           data-tag1="true"
+           data-tag3="true"
+           href="https://www.curseforge.com/minecraft-bedrock/addons/better-shields" target="_blank" rel="noopener noreferrer">
+          <img class="portada" src="./hydra_material/thumbnails/personal_addons/better_shields_thumbnail.png" alt="Ore Miner addon cover">
+          <h3>Better shields</h3>
+          <p>By: Vulak & AngelosoYT</p>
+          <span>Modeling</span>
+        </a>
+      
+        <a class="project-card tilt-card" data-tag1="true" 
+           data-tag1="true"
+           data-tag3="true"
+           href="https://www.curseforge.com/minecraft-bedrock/addons/pure-diamond-v1" target="_blank" rel="noopener noreferrer">
           <img class="portada" src="./hydra_material/thumbnails/personal_addons/pure_diamond_thumbnail.png" alt="Torch Offhand addon cover">
           <h3>Pure diamond addon</h3>
           <p>By: Vulak</p>
+          <span>Modeling & Devloping</span>
+        </a>
+      
+        <a class="project-card tilt-card" data-tag1="true" 
+           data-tag1="true"
+           data-tag3="true"
+           href="https://www.curseforge.com/minecraft-bedrock/addons/burned-netherite-addon-v1-fixed" target="_blank" rel="noopener noreferrer">
+          <img class="portada" src="./hydra_material/thumbnails/personal_addons/burnt_netherite_thumbnail.png" alt="Life Increase addon cover">
+          <h3>Burnt Netherite</h3>
+          <p>By: Vulak & AngelosoYT</p>
+          <span>Modeling</span>
+        </a>
+      
+        <a class="project-card tilt-card" data-tag1="true" 
+           data-tag1="true"
+           data-tag3="true"
+           href="https://www.curseforge.com/minecraft-bedrock/addons/axolotl-gem-addon" target="_blank" rel="noopener noreferrer">
+          <img class="portada" src="./hydra_material/thumbnails/personal_addons/axolotl_gem_thumbnail.png" alt="Project 11 cover">
+          <h3>Axolotl gem</h3>
+          <p>By: Vulak & AngelosoYT</p>
+          <span>Modeling</span>
+        </a>
+      
+        <a class="project-card tilt-card" data-tag1="true" 
+           data-tag1="true"
+           data-tag3="true"
+           href="https://www.curseforge.com/minecraft-bedrock/addons/atlantium-addon" target="_blank" rel="noopener noreferrer">
+          <img class="portada" src="./hydra_material/thumbnails/personal_addons/atlantium_thumbnail.png" alt="Project 12 cover">
+          <h3>Atlantium</h3>
+          <p>By: Vula & AngelosoYTk</p>
+          <span>Modeling</span>
+        </a>
+      
+        <a class="project-card tilt-card" data-tag1="true" 
+           data-tag1="true"
+           data-tag3="true"
+           href="https://www.curseforge.com/minecraft-bedrock/addons/dephtium" target="_blank" rel="noopener noreferrer">
+          <img class="portada" src="./hydra_material/thumbnails/personal_addons/dephtium_thumbnail.png" alt="Project 13 cover">
+          <h3>Depthtium</h3>
+          <p>By: Vulak & AngelosoYT</p>
           <span>Modeling</span>
         </a>
 
-        <a class="project-card tilt-card" href="https://www.curseforge.com/minecraft-bedrock/addons/stonetombs-addon" target="_blank" rel="noopener noreferrer">
-          <img class="portada" src="./hydra_material/placeholders/curseforge_placeholder.png" alt="StoneTombs addon cover">
-          <h3>Project I</h3>
-          <p>By: Vulak</p>
-          <span>Modeling</span>
-        </a>
+<!-- /* 
 
-        <a class="project-card tilt-card" href="https://www.curseforge.com/minecraft-bedrock/addons/blockarmor-addon" target="_blank" rel="noopener noreferrer">
+        <a class="project-card tilt-card" data-tag1="true" 
+           data-tag10="true"
+           href="#" target="_blank" rel="noopener noreferrer">
           <img class="portada" src="./hydra_material/placeholders/curseforge_placeholder.png" alt="Block Armor addon cover">
-          <h3>Project I</h3>
-          <p>By: Vulak</p>
+          <h3>Cooming soon</h3>
+          <p>By: - </p>
           <span>Modeling</span>
         </a>
 
-        <a class="project-card tilt-card" href="https://www.curseforge.com/minecraft-bedrock/addons/mininghammers-addon" target="_blank" rel="noopener noreferrer">
-          <img class="portada" src="./hydra_material/placeholders/curseforge_placeholder.png" alt="Hammer Time addon cover">
-          <h3>Project I</h3>
-          <p>By: Vulak</p>
-          <span>Modeling</span>
-        </a>
+*/ --> 
 
-        <a class="project-card tilt-card" href="https://www.curseforge.com/minecraft-bedrock/addons/definitive-ore-miner-addon" target="_blank" rel="noopener noreferrer">
-          <img class="portada" src="./hydra_material/placeholders/curseforge_placeholder.png" alt="Ore Miner addon cover">
-          <h3>Project I</h3>
-          <p>By: Vulak</p>
-          <span>Modeling</span>
-        </a>
-
-        <a class="project-card tilt-card" href="https://www.curseforge.com/minecraft-bedrock/addons/systemcrossbow" target="_blank" rel="noopener noreferrer">
-          <img class="portada" src="./hydra_material/placeholders/curseforge_placeholder.png" alt="System Crossbow addon cover">
-          <h3>Project I</h3>
-          <p>By: Vulak</p>
-          <span>Modeling</span>
-        </a>
-        
-        <a class="project-card tilt-card" href="https://www.curseforge.com/minecraft-bedrock/addons/life-increase-addon" target="_blank" rel="noopener noreferrer">
-          <img class="portada" src="./hydra_material/placeholders/curseforge_placeholder.png" alt="Life Increase addon cover">
-          <h3>Project I</h3>
-          <p>By: Vulak</p>
-          <span>Modeling</span>
-        </a>
-        
-        <a class="project-card tilt-card" href="https://www.curseforge.com/minecraft-bedrock/addons/expansive-ores-addon" target="_blank" rel="noopener noreferrer">
-          <img class="portada" src="./hydra_material/placeholders/curseforge_placeholder.png" alt="Expansive Ores addon cover">
-          <h3>Project I</h3>
-          <p>By: Vulak</p>
-          <span>Modeling</span>
-        </a>
-
-        <!-- Tarjetas adicionales (11 a 14) -->
-        <a class="project-card tilt-card" href="#" target="_blank" rel="noopener noreferrer">
-          <img class="portada" src="./hydra_material/placeholders/curseforge_placeholder.png" alt="Project 11 cover">
-          <h3>Project I</h3>
-          <p>By: Vulak</p>
-          <span>Modeling</span>
-        </a>
-
-        <a class="project-card tilt-card" href="#" target="_blank" rel="noopener noreferrer">
-          <img class="portada" src="./hydra_material/placeholders/curseforge_placeholder.png" alt="Project 12 cover">
-          <h3>Project I</h3>
-          <p>By: Vulak</p>
-          <span>Modeling</span>
-        </a>
-
-        <a class="project-card tilt-card" href="#" target="_blank" rel="noopener noreferrer">
-          <img class="portada" src="./hydra_material/placeholders/curseforge_placeholder.png" alt="Project 13 cover">
-          <h3>Project I</h3>
-          <p>By: Vulak</p>
-          <span>Modeling</span>
-        </a>
-
-        <a class="project-card tilt-card" href="#" target="_blank" rel="noopener noreferrer">
-          <img class="portada" src="./hydra_material/placeholders/curseforge_placeholder.png" alt="Project 14 cover">
-          <h3>Project I</h3>
-          <p>By: Vulak</p>
-          <span>Modeling</span>
-        </a>
-      </div>
+</div>
     </section>
 
 <!-- /* 
@@ -2362,59 +2589,74 @@ PERSONAL PLUGINS
       <h2>Personal plugins</h2>
     </div>
   </div>
+
   <p class="section-intro">
     All the projects I contribute to with my work, from add-ons, mods, and textures, both as the main modeler and with small contributions.
   </p>
 
   <div class="horizontal-slider" style="display: flex; overflow-x: auto; gap: 24px; margin-top: 24px; padding-top: 20px; padding-bottom: 16px; scrollbar-width: thin; scrollbar-color: hsla(200, 90%, 60%, 0.75) hsla(220, 60%, 30%, 0.5);">
-    
-    <a id="hydra_personal_plugins_card_server_mechanics" class="project-card tilt-card" href="#" target="_blank" rel="noopener noreferrer">
-      <img class="portada" src="./hydra_material/placeholders/mcmodels_placeholder.png" alt="Custom Java Plugin 1 cover" loading="lazy">
-      <h3>Custom Java Plugin 1</h3>
-      <p>High performance server plugin configuration and custom blocks integration.</p>
-      <span>Java • Server • Mechanics</span>
+
+    <!-- Reforged Armors -->
+    <a id="hydra_personal_plugins_card_server_mechanics" class="project-card tilt-card" href="https://mcmodels.net/products/17689/reforged-armors" target="_blank" rel="noopener noreferrer">
+      <img class="portada" src="./hydra_material/thumbnails/personal_plugins/reforged_armors_plugin_thumbnail.png" alt="Custom Java Plugin 1 cover" loading="lazy">
+      <h3>Reforged armors asset Plugin</h3>
+      <p>Tired of vanilla armor? Here's your solution!! This asset adds a new vanilla armors with a aesthetic style.</p>
+      <span>+26.0 Nexo & MythicArmors</span>
+      <span class="plugin-buy-button">BUY Free - $10.00</span>
     </a>
 
-    <a id="hydra_personal_plugins_card_item_management" class="project-card tilt-card" href="#" target="_blank" rel="noopener noreferrer">
-      <img class="portada" src="./hydra_material/placeholders/mcmodels_placeholder.png" alt="Custom Java Plugin 2 cover" loading="lazy">
-      <h3>Custom Java Plugin 2</h3>
-      <p>Advanced item management system with custom model data support.</p>
-      <span>Java • Items • Mechanics</span>
+    <!-- Jack'o -->
+    <a id="hydra_personal_plugins_card_item_management" class="project-card tilt-card" href="https://mcmodels.net/products/17882/jacko-specter" target="_blank" rel="noopener noreferrer">
+      <img class="portada" src="./hydra_material/thumbnails/personal_plugins/jacko_plugin_thumbnail.png" alt="Custom Java Plugin 2 cover" loading="lazy">
+      <h3>Jack'o asset Plugin</h3>
+      <p>Spooky days and you dont have nothing? This asset adds new spooky equipment items, blocks weapons and armor...</p>
+      <span>+26.0 Nexo & MythicArmors</span>
+      <span class="plugin-buy-button">BUY $17.50</span>
     </a>
 
-    <a id="hydra_personal_plugins_card_gui_optimization" class="project-card tilt-card" href="#" target="_blank" rel="noopener noreferrer">
-      <img class="portada" src="./hydra_material/placeholders/mcmodels_placeholder.png" alt="Custom Java Plugin 3 cover" loading="lazy">
-      <h3>Custom Java Plugin 3</h3>
-      <p>Optimized GUI menu framework designed for smooth server interactions.</p>
-      <span>Java • UI • Optimization</span>
+    <!-- Knight -->
+    <a id="hydra_personal_plugins_card_gui_optimization" class="project-card tilt-card" href="https://mcmodels.net/products/17723/knight-ascension" target="_blank" rel="noopener noreferrer">
+      <img class="portada" src="./hydra_material/thumbnails/personal_plugins/knight_plugin_thumbnail.png" alt="Custom Java Plugin 3 cover" loading="lazy">
+      <h3>Knight asset Plugin</h3>
+      <p>Weak armor protection? Dont worry!! This asset adds new fullbody armor . weapons and items.</p>
+      <span>+26.0 Nexo & MythicArmors</span>
+      <span class="plugin-buy-button">BUY $7.50</span>
     </a>
 
-    <a id="hydra_personal_plugins_card_economy_survival" class="project-card tilt-card" href="#" target="_blank" rel="noopener noreferrer">
-      <img class="portada" src="./hydra_material/placeholders/mcmodels_placeholder.png" alt="Custom Java Plugin 4 cover" loading="lazy">
-      <h3>Custom Java Plugin 4</h3>
-      <p>Dynamic economy and player shop configuration for survival servers.</p>
-      <span>Java • Economy • Survival</span>
+    <!-- Dark Lightning -->
+    <a id="hydra_personal_plugins_card_economy_survival" class="project-card tilt-card" href="https://mcmodels.net/products/17719/dark-lightning" target="_blank" rel="noopener noreferrer">
+      <img class="portada" src="./hydra_material/thumbnails/personal_plugins/dark_lightning_plugin_thumbnail.png" alt="Custom Java Plugin 4 cover" loading="lazy">
+      <h3>Dark lightning asset Plugin</h3>
+      <p>Weak armors? Here's your solution!! This asset adds new set material with a unique, more detailed aesthetic models.</p>
+      <span>+26.0 Nexo MythicArmors & ItemsAdder</span>
+      <span class="plugin-buy-button">BUY Free - $15.00</span>
     </a>
 
-    <a id="hydra_personal_plugins_card_chat_utility" class="project-card tilt-card" href="#" target="_blank" rel="noopener noreferrer">
-      <img class="portada" src="./hydra_material/placeholders/mcmodels_placeholder.png" alt="Custom Java Plugin 5 cover" loading="lazy">
-      <h3>Custom Java Plugin 5</h3>
-      <p>Custom rank and prefix management tool with lightweight database queries.</p>
-      <span>Java • Chat • Utility</span>
+    <!-- Drako Knight -->
+    <a id="hydra_personal_plugins_card_chat_utility" class="project-card tilt-card" href="https://mcmodels.net/products/14100/drako-knight" target="_blank" rel="noopener noreferrer">
+      <img class="portada" src="./hydra_material/thumbnails/personal_plugins/drako_knight_plugin_thumbnail.png" alt="Custom Java Plugin 5 cover" loading="lazy">
+      <h3>Drako Knight asset Plugin</h3>
+      <p>Fight to the Drako Knight and try not to die in the attempt!! Knight and try not to die in the attempt!!.</p>
+      <span>+1.20 MythicMobs & Modelengine</span>
+      <span class="plugin-buy-button">BUY $10.00</span>
     </a>
 
-    <a id="hydra_personal_plugins_card_events_automation" class="project-card tilt-card" href="#" target="_blank" rel="noopener noreferrer">
-      <img class="portada" src="./hydra_material/placeholders/mcmodels_placeholder.png" alt="Custom Java Plugin 6 cover" loading="lazy">
-      <h3>Custom Java Plugin 6</h3>
-      <p>Automated event scheduler and reward system for active community engagement.</p>
-      <span>Java • Events • Automation</span>
+    <!-- Drako Weaponry -->
+    <a id="hydra_personal_plugins_card_events_automation" class="project-card tilt-card" href="https://mcmodels.net/products/14099/drako-weaponry-pack-vol-1" target="_blank" rel="noopener noreferrer">
+      <img class="portada" src="./hydra_material/thumbnails/personal_plugins/drako_weaponry_plugin_thumbnail.png" alt="Custom Java Plugin 6 cover" loading="lazy">
+      <h3>Drako Weaponry asset Plugin</h3>
+      <p>7 new elements 3d for your server with Drako thematic!!!, For yor server.</p>
+      <span>+1.20 Nexo & ItemsAdder</span>
+      <span class="plugin-buy-button">BUY $10.00</span>
     </a>
 
-    <a id="hydra_personal_plugins_card_security_protection" class="project-card tilt-card" href="#" target="_blank" rel="noopener noreferrer">
+    <!-- Coming Soon -->
+    <a id="hydra_personal_plugins_card_security_protection" class="project-card tilt-card" href="https://mcmodels.net/" target="_blank" rel="noopener noreferrer">
       <img class="portada" src="./hydra_material/placeholders/mcmodels_placeholder.png" alt="Custom Java Plugin 7 cover" loading="lazy">
-      <h3>Custom Java Plugin 7</h3>
-      <p>Comprehensive world protection and anti-grief utility suite for administrators.</p>
-      <span>Java • Security • Protection</span>
+      <h3>Cooming soon</h3>
+      <p>-</p>
+      <span>-</span>
+      <span class="plugin-buy-button">BUY $00.00</span>
     </a>
 
   </div>
@@ -2443,8 +2685,8 @@ MARKETPLACE CONTRIBUTIONS
 
         <a class="project-card tilt-card" href="https://www.minecraft.net/en-us/marketplace/pdp/panascais/eternal-caves-1.1-add--on/bb7d24f1-b9dd-4c0c-be41-8642459d10af" target="_blank" rel="noopener noreferrer">
           <img class="portada" src="./hydra_material/thumbnails/marketplace_contributions/eternal_caves_thumbnail.png" alt="">
-          <h3>Eternal caves</h3>
-          <p>Eternal caves.</p>
+          <h3>Eternal caves Add-On</h3>
+          <p>Go mining, they said. It’ll be fun, they said. Massive underground caves. Strange dwellers. Ancient dungeons. Giant bosses. And things better left undiscovered. What could go wrong?</p>
           <span>Work contribution: Modeler (Armor sets)</span>
         </a>
 
@@ -2452,27 +2694,27 @@ MARKETPLACE CONTRIBUTIONS
        
         <a class="project-card tilt-card" href="https://www.minecraft.net/en-us/marketplace/pdp/lua-studios/ore-armor-expansion!/1d05baec-8fcc-4c3f-b626-265a38b66d38" target="_blank" rel="noopener noreferrer">
           <img class="portada" src="./hydra_material/thumbnails/marketplace_contributions/ore_armor_expansion_thumbnail.png" alt="">
-          <h3>Ore armor expansion</h3>
-          <p>Ore armor expansion.</p>
+          <h3>Ore armor expansion Add-On</h3>
+          <p>Discover powerful new armor and tools crafted from ores! Equip unique armor sets with special abilities to enhance your gameplay and take on any challenge in style!.</p>
           <span>Work contribution: Modeler (Armor sets)</span>
         </a>
 
         <!-- III. Legendary armors -->
 
-        <a class="project-card tilt-card" href="https://www.minecraft.net/en-us/marketplace/pdp/lua-studios/legendary-armors!/adffacca-0992-422c-94af-0aa40041a391" target="_blank" rel="noopener noreferrer">
-          <img class="portada" src="./hydra_material/thumbnails/marketplace_contributions/legendary_armors_thumbnail.png" alt="">
-          <h3>Legendary armors</h3>
-          <p>Legendary armors.</p>
-          <span>Work contribution: Modeler (Armor sets)</span>
+        <a class="project-card tilt-card" href="https://www.minecraft.net/en-us/marketplace/pdp/plank/sky-nomad-add--on-1.0/c5b74620-e3de-4362-b2f3-7ababbf51250" target="_blank" rel="noopener noreferrer">
+          <img class="portada" src="./hydra_material/thumbnails/marketplace_contributions/sky_nomad_thumbnail.jpg" alt="Titanium Ore Marketplace project cover">
+          <h3>Sky nomad Add-On</h3>
+          <p>Build a base that FLIES - uncover the lost realm beyond the clouds... </p>
+          <span>Work contribution: Modeler (Armor set, Weaponry), Pixel artist (Basic 2D Items And Blocks)  -</span>
         </a>
 
         <!-- IV. - -->
 
-        <a class="project-card tilt-card" href="https://www.minecraft.net" target="_blank" rel="noopener noreferrer">
-          <img class="portada" src="./hydra_material/placeholders/marketplace_placeholder.png" alt="Titanium Ore Marketplace project cover">
-          <h3>Coming soon</h3>
-          <p>-</p>
-          <span>Work contribution: -</span>
+        <a class="project-card tilt-card" href="https://www.minecraft.net/en-us/marketplace/pdp/lua-studios/legendary-armors!/adffacca-0992-422c-94af-0aa40041a391" target="_blank" rel="noopener noreferrer">
+          <img class="portada" src="./hydra_material/thumbnails/marketplace_contributions/legendary_armors_thumbnail.png" alt="">
+          <h3>Legendary armor Add-Ons</h3>
+          <p>Feel like a Legendary Hero! Conquer the world with these Legendary Armors! Each Armor set has unique abilities or effects!</p>
+          <span>Work contribution: Modeler (Armor sets)</span>
         </a>
 
       </div>
@@ -2500,31 +2742,31 @@ MCMODELS CONTRIBUTIONS
         <!-- II. Dark emerald -->
         <a id="hydra_mcmodels_contributions_card_dark_emerald" class="project-card tilt-card" href="https://mcmodels.net/products/13184/dark-emerald-armor-weapons" target="_blank" rel="noopener noreferrer">
           <img class="portada" src="./hydra_material/thumbnails/mcmodels_contributions/dark_emerald_thumbnail.png" alt="Dark emerald asset">
-          <h3>Dark emerald asset plugin</h3>
-          <p>High quality weapons ready for Java & Bedrock integration.</p>
+          <h3>Dark emerald asset Plugin</h3>
+          <p>High quality minecraft aseet for your minecraft server avaible with Nexo and ItemsAdder configuration</p>
           <span>Work contribution: Main modeler</span>
         </a>
 
         <!-- III. Aqua gem -->
         <a id="hydra_mcmodels_contributions_card_aqua_gem" class="project-card tilt-card" href="https://mcmodels.net/products/14321/aqua-gem-weapons-tools" target="_blank" rel="noopener noreferrer">
           <img class="portada" src="./hydra_material/thumbnails/mcmodels_contributions/aqua_weaponry_thumbnail.png" alt="Aqua gem asset">
-          <h3>Aqua gem asset plugin</h3>
-          <p>High quality weapons ready for Java & Bedrock integration.</p>
+          <h3>Aqua gem asset Plugin</h3>
+          <p>High quality minecraft aseet for your minecraft server avaible with Nexo and ItemsAdder configuration.</p>
           <span>Work contribution: Main modeler</span>
         </a>
 
         <!-- IV. Gilded tungsten -->
         <a id="hydra_mcmodels_contributions_card_gilded_tungsten" class="project-card tilt-card" href="https://mcmodels.net/products/14321/aqua-gem-weapons-tools" target="_blank" rel="noopener noreferrer">
           <img class="portada" src="./hydra_material/thumbnails/mcmodels_contributions/gilded_tungsten_thumbnail.png" alt="Gilded tungsten asset">
-          <h3>Gilded tungsten asset plugin</h3>
-          <p>High quality weapons ready for Java & Bedrock integration.</p>
+          <h3>Gilded tungsten asset Plugin</h3>
+          <p>High quality minecraft aseet for your minecraft server avaible with Nexo and ItemsAdder configuration.</p>
           <span>Work contribution: Modeler & Texturer</span>
         </a>
 
         <!-- I. Gothic weaponry / Coming soon -->
         <a id="hydra_mcmodels_contributions_card_coming_soon" class="project-card tilt-card" href="#" target="_blank" rel="noopener noreferrer">
           <img class="portada" src="./hydra_material/placeholders/mcmodels_placeholder.png" alt="Coming soon">
-          <h3>Coming soon</h3>
+          <h3>Coming soon...</h3>
           <p>-</p>
           <span>Work contribution: -</span>
         </a>
@@ -2556,7 +2798,7 @@ OTHER CONTRBUTIONS
     <a id="hydra_other_projects_card_archaism_talismans" class="project-card tilt-card" href="https://www.curseforge.com/minecraft-bedrock/addons/archaism-talismans-v2" target="_blank" rel="noopener noreferrer">
       <img class="portada" src="./hydra_material/thumbnails/project_contributions/archaism_talismans_thumbnail.png" alt="Archaism talismans addon project cover" loading="lazy">
       <h3>Archaism talismans addon</h3>
-      <p>High quality weapons ready for Java & Bedrock integration.</p>
+      <p>From the dark and evil hands of our Developer Over Harena we present again "Archaism Talismans" for your world.</p>
       <span>Work contribution: Modeler & Texturer</span>
     </a>
     
@@ -2565,7 +2807,7 @@ OTHER CONTRBUTIONS
     <a id="hydra_other_projects_card_goety_mod" class="project-card tilt-card" href="https://www.curseforge.com/minecraft/mc-mods/goety" target="_blank" rel="noopener noreferrer">
       <img class="portada" src="./hydra_material/thumbnails/project_contributions/goety-mod_thumbnail.png" alt="Goety mod project cover" loading="lazy">
       <h3>Goety - The dark arts mod</h3>
-      <p>High quality weapons ready for Java & Bedrock integration.</p>
+      <p>Perform necromancy and dark rituals using the power of souls. Highly configurable.</p>
       <span>Work contribution: Modeler & Texturer</span>
     </a>
     
@@ -2574,7 +2816,7 @@ OTHER CONTRBUTIONS
     <a id="hydra_other_projects_card_system_wyverns" class="project-card tilt-card" href="https://www.curseforge.com/minecraft-bedrock/addons/system-wyverns-addon" target="_blank" rel="noopener noreferrer">
       <img class="portada" src="./hydra_material/thumbnails/project_contributions/system_wyverns_thumbnail.png" alt="System wyverns addon project cover" loading="lazy">
       <h3>System wyverns addon</h3>
-      <p>High quality weapons ready for Java & Bedrock integration.</p>
+      <p>This addon adds a wide variety of wyverns that will appear in your survival world, these are hostile.</p>
       <span>Work contribution: Modeler & Texturer</span>
     </a>
     
@@ -2583,7 +2825,7 @@ OTHER CONTRBUTIONS
     <a id="hydra_other_projects_card_system_enchantments" class="project-card tilt-card" href="https://www.curseforge.com/minecraft-bedrock/addons/system-enchantements-addon" target="_blank" rel="noopener noreferrer">
       <img class="portada" src="./hydra_material/thumbnails/project_contributions/system_enchantements_thumbnail.png" alt="System enchantments addon project cover" loading="lazy">
       <h3>System enchantments addon</h3>
-      <p>High quality weapons ready for Java & Bedrock integration.</p>
+      <p>System Enchantments expands Minecraft enchanting system with a new Mysterious Enchantment Table.</p>
       <span>Work contribution: Main modeler</span>
     </a>
     
@@ -2592,7 +2834,7 @@ OTHER CONTRBUTIONS
     <a id="hydra_other_projects_card_system_shields" class="project-card tilt-card" href="https://www.curseforge.com/minecraft-bedrock/addons/system-shields" target="_blank" rel="noopener noreferrer">
       <img class="portada" src="./hydra_material/thumbnails/project_contributions/system_shield_thumbnail.png" alt="System shields addon project cover" loading="lazy">
       <h3>System shields addon</h3>
-      <p>High quality weapons ready for Java & Bedrock integration.</p>
+      <p>System Shields expands Minecraft combat with 10 craftable custom shields, each with its own defensive ability..</p>
       <span>Work contribution: Main modeler</span>
     </a>
     
@@ -2601,7 +2843,7 @@ OTHER CONTRBUTIONS
     <a id="hydra_other_projects_card_archaism_trinkets" class="project-card tilt-card" href="https://www.curseforge.com/minecraft-bedrock/addons/archaism-trinkets-2" target="_blank" rel="noopener noreferrer">
       <img class="portada" src="./hydra_material/thumbnails/project_contributions/archaism_trinkets_thumbnail.png" alt="Archaism trinkets addon project cover" loading="lazy">
       <h3>Archaism trinkets addon</h3>
-      <p>High quality weapons ready for Java & Bedrock integration.</p>
+      <p>Are you looking essence of the vanilla game? You've come to the right place! Introducing Archaism Trinkets.</p>
       <span>Work contribution: Modeler & Texturer</span>
     </a>
     
@@ -2610,7 +2852,7 @@ OTHER CONTRBUTIONS
     <a id="hydra_other_projects_card_system_hydra" class="project-card tilt-card" href="https://www.curseforge.com/minecraft-bedrock/addons/system-hydra-addon" target="_blank" rel="noopener noreferrer">
       <img class="portada" src="./hydra_material/thumbnails/project_contributions/system_hydra_thumbnail.png" alt="System hydra addon project cover" loading="lazy">
       <h3>System hydra addon</h3>
-      <p>High quality weapons ready for Java & Bedrock integration.</p>
+      <p>With this addon gives a new difficulty in your survival world thanks to the implementation of a new boss called Hydra.</p>
       <span>Work contribution: Modeler & Texturer</span>
     </a>
 
@@ -2619,7 +2861,7 @@ OTHER CONTRBUTIONS
     <a id="hydra_other_projects_card_rise_of_the_wyverns" class="project-card tilt-card" href="https://www.curseforge.com/minecraft-bedrock/addons/rise-of-the-wyverns" target="_blank" rel="noopener noreferrer">
       <img class="portada" src="./hydra_material/thumbnails/project_contributions/rise_of_the_wyverns_thumbnail.png" alt="Rise of the wyverns addon project cover" loading="lazy">
       <h3>Rise of the wyverns addon</h3>
-      <p>High quality weapons ready for Java & Bedrock integration.</p>
+      <p>This addon adds a wide variety of wyverns that will appear in your survival world, these are hostile.</p>
       <span>Work contribution: Modeler & Texturer</span>
     </a>
     
@@ -2628,7 +2870,7 @@ OTHER CONTRBUTIONS
     <a id="hydra_other_projects_card_system_minotaur" class="project-card tilt-card" href="https://www.curseforge.com/minecraft-bedrock/addons/system-minotaur" target="_blank" rel="noopener noreferrer">
       <img class="portada" src="./hydra_material/thumbnails/project_contributions/system_minotaur_thumbnail.png" alt="System minotaur addon project cover" loading="lazy">
       <h3>System minotaur addon</h3>
-      <p>High quality weapons ready for Java & Bedrock integration.</p>
+      <p>Step into ancient myths with System Minotaur, a powerful entity that brings the legendary Minotaur into your world.</p>
       <span>Work contribution: Modeler & Texturer</span>
     </a>
     
@@ -2637,16 +2879,16 @@ OTHER CONTRBUTIONS
     <a id="hydra_other_projects_card_the_beginning_and_heaven" class="project-card tilt-card" href="https://www.curseforge.com/minecraft/mc-mods/the-beginning-and-heaven" target="_blank" rel="noopener noreferrer">
       <img class="portada" src="./hydra_material/thumbnails/project_contributions/the-beginning-and-heaven_thumbnail.png" alt="The beginning and heaven mod project cover" loading="lazy">
       <h3>The beginning and heaven mod</h3>
-      <p>High quality weapons ready for Java & Bedrock integration.</p>
+      <p>Theis mod mainly two dimensions Beginning (with the boss Iner Angel) & Heaven (with unique biomes minerals mobs).</p>
       <span>Work contribution: Modeler</span>
     </a>
 
     <!-- XI. Oresplus  -->
 
-    <a id="hydra_other_projects_card_oresplus" class="project-card tilt-card" href="https://www.curseforge.com/minecraft/mc-mods/the-beginning-and-heaven" target="_blank" rel="noopener noreferrer">
+    <a id="hydra_other_projects_card_oresplus" class="project-card tilt-card" href="https://www.curseforge.com/minecraft-bedrock/addons/ruby-add-on" target="_blank" rel="noopener noreferrer">
       <img class="portada" src="./hydra_material/thumbnails/project_contributions/oresplus_thumbnail.png" alt="The beginning and heaven mod project cover" loading="lazy">
       <h3>Oresplus addon</h3>
-      <p>High quality weapons ready for Java & Bedrock integration.</p>
+      <p>Bored of normal ore addons? Ores plus v1.25 has everything! armors, weapons, tools and special skills.</p>
       <span>Work contribution: Models</span>
     </a>    
 
@@ -2774,6 +3016,29 @@ FINAL
   <footer>
     <p>© 2026 Vulak. Minecraft/Blockbench artist.</p>
   </footer>
+
+<script src="script.js"></script>
+
+<script
+  data-goatcounter="https://vulakderex.goatcounter.com/count"
+  async
+  src="//gc.zgo.at/count.js">
+</script>
+
+<script>
+  setTimeout(function() {
+    if (window.goatcounter &&
+        typeof window.goatcounter.count === 'function' &&
+        !document.hidden) {
+
+      window.goatcounter.count({
+        path: 'estuvo-30-segundos',
+        title: 'Se quedó 30 segundos',
+        event: true
+      });
+    }
+  }, 30000);
+</script>
 
   <script src="script.js"></script>
 </body>
