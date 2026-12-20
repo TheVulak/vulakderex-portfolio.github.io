@@ -2129,6 +2129,121 @@ document.addEventListener("DOMContentLoaded", function () {
   resizeObserver.observe(hydra_gallery_art_container);
 });
 
+// ==========================================================
+// HYDRA RENDER GALLERY
+// ==========================================================
+
+document.addEventListener("DOMContentLoaded", () => {
+
+  const gallery = document.querySelector(".hydra_render_gallery");
+
+  if (!gallery) return;
+
+  const image = gallery.querySelector(".hydra_render_gallery-image");
+  const prevButton = gallery.querySelector(".hydra_render_gallery-prev");
+  const nextButton = gallery.querySelector(".hydra_render_gallery-next");
+  const dotsContainer = gallery.querySelector(".hydra_render_gallery-dots");
+
+  // RUTAS DE LAS IMÁGENES: reemplázalas por tus renders
+  const renders = [
+    "./hydra_material/renders/render_01.png",
+    "./hydra_material/renders/render_02.png",
+    "./hydra_material/renders/render_03.png",
+    "./hydra_material/renders/render_04.png",
+    "./hydra_material/renders/render_05.png"
+  ];
+
+  let currentIndex = 0;
+  let autoplay;
+
+  // Crear indicadores
+  renders.forEach((render, index) => {
+    const dot = document.createElement("button");
+
+    dot.classList.add("hydra_render_gallery-dot");
+    dot.setAttribute("aria-label", `Ver render ${index + 1}`);
+
+    dot.addEventListener("click", () => {
+      showRender(index);
+      restartAutoplay();
+    });
+
+    dotsContainer.appendChild(dot);
+  });
+
+  const dots = dotsContainer.querySelectorAll(".hydra_render_gallery-dot");
+
+  // Mostrar imagen
+  function showRender(index) {
+
+    currentIndex = (index + renders.length) % renders.length;
+
+    image.classList.add("render-fade-out");
+
+    setTimeout(() => {
+
+      image.src = renders[currentIndex];
+
+      image.onload = () => {
+        image.classList.remove("render-fade-out");
+        image.classList.add("render-fade-in");
+
+        setTimeout(() => {
+          image.classList.remove("render-fade-in");
+        }, 450);
+      };
+
+    }, 200);
+
+    // Actualizar indicadores
+    dots.forEach((dot, i) => {
+      dot.classList.toggle("active", i === currentIndex);
+    });
+  }
+
+  // Botón anterior
+  prevButton.addEventListener("click", () => {
+    showRender(currentIndex - 1);
+    restartAutoplay();
+  });
+
+  // Botón siguiente
+  nextButton.addEventListener("click", () => {
+    showRender(currentIndex + 1);
+    restartAutoplay();
+  });
+
+  // Cambio automático
+  function startAutoplay() {
+    stopAutoplay();
+
+    autoplay = setInterval(() => {
+      showRender(currentIndex + 1);
+    }, 5000);
+  }
+
+  function stopAutoplay() {
+    clearInterval(autoplay);
+  }
+
+  function restartAutoplay() {
+    startAutoplay();
+  }
+
+  // Pausar al pasar el cursor
+  gallery.addEventListener("mouseenter", stopAutoplay);
+  gallery.addEventListener("mouseleave", startAutoplay);
+
+  // Pausar al navegar con teclado
+  gallery.addEventListener("focusin", stopAutoplay);
+  gallery.addEventListener("focusout", startAutoplay);
+
+  // Inicializar
+  showRender(0);
+  startAutoplay();
+
+});
+
 /// ==========================================================
 /// MODEL STORE
 /// ==========================================================
